@@ -1,5 +1,5 @@
 import { api, token, SIZES } from '../js/api.js'
-import { loadPhotos } from './photos.js'
+import { PHOTOS } from './photos.js'
 
 // The BE rejects more than this with a 400.
 const MAX_IMAGES = 10
@@ -47,7 +47,7 @@ document.addEventListener('alpine:init', () => {
     fieldErrors: [],
     conflict: false,
     form: toForm({ category: '', name: '', description: '', price: '' }),
-    photos: [],
+    photos: PHOTOS,
     maxImages: MAX_IMAGES,
     // The form as loaded; Save stays disabled until it differs.
     pristine: '',
@@ -57,7 +57,6 @@ document.addEventListener('alpine:init', () => {
     },
 
     async init() {
-      this.photos = await loadPhotos()
       if (this.id) {
         try {
           this.form = toForm(await api(`/api/products/${encodeURIComponent(this.id)}`))

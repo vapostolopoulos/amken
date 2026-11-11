@@ -1,18 +1,14 @@
 # Static server for the site that answers missing paths with 404.html, like GitHub Pages does.
-# Also like Pages, it hides files and folders starting with _ or ., so _dev/ (the mock's demo photos) is served only
-# with --mock, which serve.sh passes.
+# Also like Pages, it hides files and folders starting with _ or .
 import os
-import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
-
-MOCK = "--mock" in sys.argv
 
 
 class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         parts = unquote(urlsplit(self.path).path).split("/")
-        if any(p[:1] in ("_", ".") and not (MOCK and p == "_dev") for p in parts):
+        if any(p[:1] in ("_", ".") for p in parts):
             self.send_error(404)
             return None
         return super().send_head()
