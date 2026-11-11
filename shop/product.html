@@ -91,8 +91,8 @@
             )
             function addToCart() {
                 if (!picked) return say('error', 'Pick a size.')
-                if (cart.qty(p.id, picked.size) >= picked.stock) return say('error', `Only ${picked.stock} in stock.`)
-                cart.add(p.id, picked.size)
+                if (cart.qty(picked.id) >= picked.stock) return say('error', `Only ${picked.stock} in stock.`)
+                cart.add(p.id, picked.id)
                 say('muted', 'Added. ', el('button', { class: 'link', onclick: openCart }, 'View cart'))
             }
             document.getElementById('product').append(

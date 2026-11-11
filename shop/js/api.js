@@ -43,8 +43,8 @@ export async function api(path, { method = 'GET', body } = {}) {
 
 const CART_KEY = 'eshop.cart'
 
-// The cart keeps only {productId, size, qty}. Names and prices come from the API, and the BE reprices at checkout.
-// size is null for products without sizes.
+// The cart keeps only {productId, variantId, qty}. Names, sizes and prices come from the API, and the BE reprices at
+// checkout. Shipping is quoted by product, checkout is by variant.
 export const cart = {
   get() {
     try {
@@ -57,12 +57,12 @@ export const cart = {
     localStorage.setItem(CART_KEY, JSON.stringify(items))
     showCartCount()
   },
-  qty: (productId, size) => cart.get().find((i) => i.productId === productId && i.size === size)?.qty ?? 0,
-  add(productId, size) {
+  qty: (variantId) => cart.get().find((i) => i.variantId === variantId)?.qty ?? 0,
+  add(productId, variantId) {
     const items = cart.get()
-    const item = items.find((i) => i.productId === productId && i.size === size)
+    const item = items.find((i) => i.variantId === variantId)
     if (item) item.qty++
-    else items.push({ productId, size, qty: 1 })
+    else items.push({ productId, variantId, qty: 1 })
     cart.set(items)
   },
 }

@@ -85,10 +85,10 @@ export async function openCart() {
 }
 
 function render() {
-  // Drop lines whose product or size was removed since they were added.
+  // Drop lines whose product or variant was removed since they were added.
   const rows = cart.get().flatMap((item) => {
     const p = products.get(item.productId)
-    const v = p?.variants.find((v) => v.size === item.size)
+    const v = p?.variants.find((v) => v.id === item.variantId)
     return v ? [{ item, p, v }] : []
   })
   cart.set(rows.map((r) => r.item))
@@ -101,7 +101,7 @@ function render() {
       el('a', { href }, p.images?.length ? el('img', { src: p.images[0], alt: '' }) : null),
       el('div', {},
         el('a', { class: 'product-name', href }, p.name),
-        el('p', { class: 'muted' }, item.size ? `${item.size} · ${formatPrice(p.price)}` : formatPrice(p.price)),
+        el('p', { class: 'muted' }, v.size ? `${v.size} · ${formatPrice(p.price)}` : formatPrice(p.price)),
         el('div', { class: 'actions' },
           el('input', {
             type: 'number', min: '1', max: String(v.stock), value: String(item.qty),
@@ -133,7 +133,8 @@ async function quote() {
   showTotals()
   if (!countrySelect.value) return
   try {
-    const amount = await api('/api/shipping', { method: 'POST', body: { items: cart.get(), country: countrySelect.value } })
+    const items = cart.get().map(({ productId, qty }) => ({ productId, qty }))
+    const amount = await api('/api/shipping', { method: 'POST', body: { items, country: countrySelect.value } })
     if (id !== quoteId) return
     shipping = amount
     showTotals()
@@ -154,7 +155,7 @@ function showTotals() {
 
 function update(item, qty, message = '') {
   cart.set(cart.get().flatMap((i) =>
-    i.productId !== item.productId || i.size !== item.size ? [i] : qty > 0 ? [{ ...i, qty }] : [],
+    i.variantId !== item.variantId ? [i] : qty > 0 ? [{ ...i, qty }] : [],
   ))
   render()
   note.textContent = message
@@ -162,7 +163,7 @@ function update(item, qty, message = '') {
 
 // Out-of-range quantities snap back to 1 or the stock, and say why.
 function setQty(item, p, v, wanted) {
-  const name = item.size ? `${p.name} (${item.size})` : p.name
+  const name = v.size ? `${p.name} (${v.size})` : p.name
   if (wanted > v.stock) update(item, v.stock, `Only ${v.stock} of ${name} in stock.`)
   else if (!(wanted >= 1)) update(item, 1, `The minimum is 1. Use Remove to take ${name} out of the cart.`)
   else update(item, Math.floor(wanted))
@@ -172,7 +173,8 @@ async function checkout() {
   checkoutButton.disabled = true
   error.textContent = ''
   try {
-    const { url } = await api('/api/checkout', { method: 'POST', body: { items: cart.get(), country: countrySelect.value } })
+    const items = cart.get().map(({ variantId, qty }) => ({ variantId, qty }))
+    const { url } = await api('/api/checkout', { method: 'POST', body: { items, country: countrySelect.value } })
     location.href = url
   } catch (e) {
     // 409: something sold out since it was added; the BE message says what.
