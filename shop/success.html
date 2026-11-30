@@ -40,17 +40,52 @@
     </a>
 
     <main class="centered">
-        <h1>Thank you</h1>
-        <p class="muted">Your order is in. A confirmation email is on its way.</p>
+        <h1 id="title">Confirming your payment…</h1>
+        <p class="muted" id="message">This can take a few seconds.</p>
         <p><a href="index.html">Back to the shop</a></p>
     </main>
 
     <script type="module">
-        import { cart } from './js/api.js'
+        import { api, cart } from './js/api.js'
         import './js/cart.js'
 
-        // Stripe sends the customer here after paying. The order itself is created by the webhook, not this page.
-        cart.set([])
+        // Stripe redirects here as soon as the customer pays, but the BE's webhook decides the outcome a moment later:
+        // the order is placed, or released as sold out. So poll, and empty the cart only once it's placed.
+        const POLL_MS = 1000
+        const GIVE_UP_MS = 60000
+        const RECEIPT = 'You will get a receipt by email once your payment goes through.'
+
+        const title = document.getElementById('title')
+        const message = document.getElementById('message')
+        const sessionId = new URLSearchParams(location.search).get('session_id')
+        const started = Date.now()
+
+        function show(heading, text) {
+            title.textContent = heading
+            message.textContent = text
+        }
+
+        async function poll() {
+            try {
+                const { status } = await api(`/api/checkout/${encodeURIComponent(sessionId)}`)
+                if (status === 'PLACED') {
+                    cart.set([])
+                    return show('Thank you', 'Your order is in. You will soon get a receipt by email.')
+                }
+                if (status === 'SOLD_OUT') {
+                    return show('Sorry, not enough stock',
+                        "Some items no longer have enough stock to fill your order. You haven't been charged, and the hold on your card will be released. Your cart is still here if you'd like to adjust it.")
+                }
+            } catch (e) {
+                // Anything but a 404 (a network blip, a busy API) is worth another try.
+                if (e.status === 404) return show('Order not found', `We couldn't find this checkout. ${RECEIPT}`)
+            }
+            if (Date.now() - started > GIVE_UP_MS) return show('Still confirming', `Your payment is still being confirmed. ${RECEIPT}`)
+            setTimeout(poll, POLL_MS)
+        }
+
+        if (sessionId) poll()
+        else show('Order not found', `We couldn't find this checkout. ${RECEIPT}`)
     </script>
 </body>
 </html>
