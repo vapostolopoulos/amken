@@ -72,6 +72,10 @@
                     cart.set([])
                     return show('Thank you', 'Your order is in. You will soon get a receipt by email.')
                 }
+                // Only reached by reopening this page days later, so the cart is a new one: leave it alone.
+                if (status === 'SHIPPED') {
+                    return show('Your order has shipped', 'It is on its way. We sent you an email with the shipping details.')
+                }
                 if (status === 'SOLD_OUT') {
                     return show('Sorry, not enough stock',
                         "Some items no longer have enough stock to fill your order. You haven't been charged, and the hold on your card will be released. Your cart is still here if you'd like to adjust it.")
