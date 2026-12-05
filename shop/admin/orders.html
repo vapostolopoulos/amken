@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>AMKEN — Orders</title>
+    <link rel="stylesheet" href="../css/shop.css">
+    <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+    <header class="shop-header">
+        <a href="../index.html">Merch</a>
+        <nav>
+            <a href="index.html">Products</a>
+            <span class="active">Orders</span>
+            <a href="shipping.html">Shipping</a>
+            <button id="logout">Log out</button>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Orders</h1>
+        <nav class="filters" aria-label="Filter orders">
+            <a href="?status=PLACED">To ship</a>
+            <a href="?status=SHIPPED">Shipped</a>
+        </nav>
+        <p id="status" class="muted">Loading…</p>
+        <div id="orders"></div>
+    </main>
+
+    <script type="module">
+        import { api, el, formatPrice, token } from '../js/api.js'
+
+        if (!token.get()) location.replace('login.html')
+
+        document.getElementById('logout').addEventListener('click', () => {
+            token.clear()
+            location.href = 'login.html'
+        })
+
+        const EMPTY = { PLACED: 'No orders to ship.', SHIPPED: 'No shipped orders yet.' }
+        const STATUS_LABELS = { PLACED: 'To ship', SHIPPED: 'Shipped' }
+
+        // Shipping comes first: the admin opens this page to see what's waiting.
+        const requested = new URLSearchParams(location.search).get('status')
+        const filter = requested in EMPTY ? requested : 'PLACED'
+        for (const link of document.querySelectorAll('.filters a')) {
+            if (link.search === `?status=${filter}`) link.setAttribute('aria-current', 'page')
+        }
+
+        const dateTime = new Intl.DateTimeFormat('en-IE', { dateStyle: 'medium', timeStyle: 'short' })
+        const formatDate = (iso) => (iso ? dateTime.format(new Date(iso)) : '—')
+
+        // Every customer field is nullable, as stored by the webhook, so skip the missing ones.
+        const lines = (...values) => values.filter((v) => v).map((v) => el('div', {}, v))
+
+        const address = (c, country) => lines(
+            c.name,
+            c.addressLine1,
+            c.addressLine2,
+            [c.postalCode, c.city].filter((v) => v).join(' '),
+            c.state,
+            country,
+        )
+
+        const contact = (c) => [
+            c.email ? el('div', {}, el('a', { href: `mailto:${c.email}` }, c.email)) : null,
+            c.phone ? el('div', {}, el('a', { href: `tel:${c.phone}` }, c.phone)) : null,
+        ]
+
+        const line = (l) => el('li', {},
+            l.image ? el('img', { src: l.image, alt: '', loading: 'lazy' }) : el('span', { class: 'no-image' }),
+            el('span', {}, `${l.qty} × ${l.productName}${l.size ? ` (${l.size})` : ''}`),
+            el('span', { class: 'price' }, formatPrice(l.unitPrice * l.qty)),
+        )
+
+        const totals = (o) => el('dl', { class: 'totals' },
+            el('dt', {}, 'Subtotal'), el('dd', {}, formatPrice(o.subtotal)),
+            el('dt', {}, 'Shipping'), el('dd', {}, formatPrice(o.shippingCost)),
+            el('dt', {}, 'Total'), el('dd', {}, formatPrice(o.total)),
+        )
+
+        // The BE only stores https tracking URLs; checking again keeps any other scheme from becoming a link.
+        const tracking = (o) => {
+            if (o.status !== 'SHIPPED') return null
+            const url = o.trackingUrl?.startsWith('https://') ? o.trackingUrl : null
+            return el('p', { class: 'muted' },
+                `Shipped ${formatDate(o.shippedAt)}`,
+                o.trackingNumber ? ` · Tracking ${o.trackingNumber}` : null,
+                url ? el('span', {}, ' · ', el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Track')) : null,
+            )
+        }
+
+        const order = (o) => el('article', { class: 'order' },
+            el('header', {},
+                el('h2', {}, `#${o.id}`),
+                el('span', { class: `label status-${o.status.toLowerCase()}` }, STATUS_LABELS[o.status] ?? o.status),
+                el('span', { class: 'muted' }, `Paid ${formatDate(o.paidAt)}`),
+            ),
+            el('div', { class: 'order-body' },
+                el('section', {},
+                    el('ul', { class: 'order-lines' }, ...o.lines.map(line)),
+                    totals(o),
+                ),
+                el('section', {},
+                    el('h3', { class: 'label' }, 'Ship to'),
+                    el('address', {}, ...address(o.customer ?? {}, o.country)),
+                    el('div', { class: 'contact' }, ...contact(o.customer ?? {})),
+                    o.customer?.notes ? el('p', { class: 'notes' }, el('span', { class: 'label' }, 'Notes '), o.customer.notes) : null,
+                ),
+            ),
+            tracking(o),
+        )
+
+        const status = document.getElementById('status')
+        try {
+            const orders = await api(`/api/orders?status=${filter}`)
+            status.textContent = orders.length ? '' : EMPTY[filter]
+            document.getElementById('orders').append(...orders.map(order))
+        } catch {
+            status.textContent = 'Could not load orders.'
+        }
+    </script>
+</body>
+</html>

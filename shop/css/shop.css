@@ -428,6 +428,127 @@ th {
     font-weight: 400;
 }
 
+/* Admin orders */
+
+.filters {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.filters a {
+    text-decoration: none;
+    color: #999;
+}
+
+.filters a:hover,
+.filters a[aria-current="page"] {
+    color: #fff;
+}
+
+.filters a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.order {
+    border: 1px solid #222;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.order > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 1rem;
+}
+
+.order h2 {
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+}
+
+.order .status-shipped {
+    color: #8fd18f;
+}
+
+.order > header .muted {
+    margin-left: auto;
+}
+
+.order-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.order-lines {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.order-lines li {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.order-lines img,
+.order-lines .no-image {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    background: #111;
+}
+
+.totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #222;
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.totals dd {
+    text-align: right;
+}
+
+.totals dt:last-of-type,
+.totals dd:last-of-type {
+    color: #fff;
+    font-weight: 700;
+}
+
+.order address {
+    font-style: normal;
+    line-height: 1.5;
+    margin: 0.5rem 0 0.75rem;
+}
+
+.order .contact {
+    line-height: 1.5;
+    color: #ccc;
+}
+
+.order .notes {
+    margin-top: 0.75rem;
+    color: #ccc;
+    white-space: pre-line;
+}
+
 @media (max-width: 600px) {
     .shop-header,
     main {
@@ -435,8 +556,14 @@ th {
         padding-right: 1rem;
     }
 
+    .shop-header {
+        align-items: flex-start;
+    }
+
     .shop-header nav {
-        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem 1rem;
     }
 
     h1 {
