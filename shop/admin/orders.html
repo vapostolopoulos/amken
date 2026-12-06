@@ -94,8 +94,33 @@
         }
 
         const shipped = (result) => result.emailSent
-            ? el('p', { class: 'muted', role: 'status' }, 'Shipped. The shipping email was sent.')
-            : el('p', { class: 'error', role: 'alert' }, 'Shipped, but the shipping email could not be sent.')
+            ? el('p', { class: 'ship-notice muted', role: 'status' }, 'Shipped. The shipping email was sent.')
+            : el('p', { class: 'ship-notice error', role: 'alert' }, 'Shipped, but the shipping email could not be sent. Resend it below.')
+
+        // For a failed send or a customer who lost the email. A failed resend comes back as a 502 with its message.
+        const resend = (o) => {
+            const button = el('button', { type: 'button' }, 'Resend shipping email')
+            const result = el('span', { role: 'status' })
+            button.addEventListener('click', async () => {
+                const email = o.customer?.email
+                if (!confirm(`Resend the shipping email for order #${o.id}${email ? ` to ${email}` : ''}?`)) return
+                button.disabled = true
+                button.textContent = 'Sending…'
+                result.textContent = ''
+                try {
+                    await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST' })
+                    button.closest('article').querySelector('.ship-notice.error')?.remove()
+                    result.className = 'muted'
+                    result.textContent = 'Sent.'
+                } catch (err) {
+                    result.className = 'error'
+                    result.textContent = err.message
+                }
+                button.disabled = false
+                button.textContent = 'Resend shipping email'
+            })
+            return el('div', { class: 'resend' }, button, result)
+        }
 
         // Tracking is both fields or neither; the BE stores only https URLs, since the URL becomes a link in the email.
         const shipForm = (o) => {
@@ -170,6 +195,7 @@
             tracking(o),
             o.status === 'PLACED' ? shipForm(o) : null,
             notice,
+            o.status === 'SHIPPED' ? resend(o) : null,
         )
 
         const status = document.getElementById('status')
