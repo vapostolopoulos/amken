@@ -549,6 +549,31 @@ th {
     white-space: pre-line;
 }
 
+.order .ship {
+    max-width: none;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid #222;
+}
+
+.ship-fields {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    align-items: end;
+    gap: 0.75rem;
+}
+
+.order .ship .error,
+.order > .error {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .ship-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 600px) {
     .shop-header,
     main {

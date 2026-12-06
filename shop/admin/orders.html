@@ -93,7 +93,63 @@
             )
         }
 
-        const order = (o) => el('article', { class: 'order' },
+        const shipped = (result) => result.emailSent
+            ? el('p', { class: 'muted', role: 'status' }, 'Shipped. The shipping email was sent.')
+            : el('p', { class: 'error', role: 'alert' }, 'Shipped, but the shipping email could not be sent.')
+
+        // Tracking is both fields or neither; the BE stores only https URLs, since the URL becomes a link in the email.
+        const shipForm = (o) => {
+            const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
+            const trackingNumber = el('input', { name: 'trackingNumber', maxlength: '255' })
+            const button = el('button', {}, 'Ship')
+            const error = el('div', { class: 'error', role: 'alert', hidden: '' })
+
+            const showError = (message, fieldErrors = []) => {
+                error.replaceChildren(el('span', {}, message))
+                if (fieldErrors.length) error.append(el('ul', {}, ...fieldErrors.map((f) => el('li', {}, `${f.field}: ${f.message}`))))
+                error.hidden = false
+            }
+
+            const form = el('form', { class: 'ship' },
+                el('h3', { class: 'label' }, 'Ship'),
+                el('div', { class: 'ship-fields' },
+                    el('label', {}, 'Tracking URL', trackingUrl),
+                    el('label', {}, 'Tracking number', trackingNumber),
+                    button,
+                ),
+                el('p', { class: 'muted' }, 'Tracking is optional: fill in both or neither.'),
+                error,
+            )
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault()
+                error.hidden = true
+                const url = trackingUrl.value.trim()
+                const number = trackingNumber.value.trim()
+                if (!url !== !number) return showError('Fill in both the tracking URL and number, or neither.')
+
+                // Shipping emails the customer and can't be undone.
+                const email = o.customer?.email
+                if (!confirm(`Ship order #${o.id}${email ? ` and email ${email}` : ''}?`)) return
+
+                button.disabled = true
+                button.textContent = 'Shipping…'
+                try {
+                    const result = await api(`/api/orders/${o.id}/ship`, {
+                        method: 'POST',
+                        body: url ? { trackingUrl: url, trackingNumber: number } : {},
+                    })
+                    form.closest('article').replaceWith(order(result.order, shipped(result)))
+                } catch (err) {
+                    showError(err.message, err.fieldErrors)
+                    button.disabled = false
+                    button.textContent = 'Ship'
+                }
+            })
+            return form
+        }
+
+        const order = (o, notice = null) => el('article', { class: 'order' },
             el('header', {},
                 el('h2', {}, `#${o.id}`),
                 el('span', { class: `label status-${o.status.toLowerCase()}` }, STATUS_LABELS[o.status] ?? o.status),
@@ -112,6 +168,8 @@
                 ),
             ),
             tracking(o),
+            o.status === 'PLACED' ? shipForm(o) : null,
+            notice,
         )
 
         const status = document.getElementById('status')
