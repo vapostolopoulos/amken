@@ -93,40 +93,18 @@
             )
         }
 
-        const shipped = (result) => result.emailSent
-            ? el('p', { class: 'ship-notice muted', role: 'status' }, 'Shipped. The shipping email was sent.')
-            : el('p', { class: 'ship-notice error', role: 'alert' }, 'Shipped, but the shipping email could not be sent. Resend it below.')
+        const notice = (message, ok) => ok
+            ? el('p', { class: 'muted', role: 'status' }, message)
+            : el('p', { class: 'error', role: 'alert' }, message)
 
-        // For a failed send or a customer who lost the email. A failed resend comes back as a 502 with its message.
-        const resend = (o) => {
-            const button = el('button', { type: 'button' }, 'Resend shipping email')
-            const result = el('span', { role: 'status' })
-            button.addEventListener('click', async () => {
-                const email = o.customer?.email
-                if (!confirm(`Resend the shipping email for order #${o.id}${email ? ` to ${email}` : ''}?`)) return
-                button.disabled = true
-                button.textContent = 'Sending…'
-                result.textContent = ''
-                try {
-                    await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST' })
-                    button.closest('article').querySelector('.ship-notice.error')?.remove()
-                    result.className = 'muted'
-                    result.textContent = 'Sent.'
-                } catch (err) {
-                    result.className = 'error'
-                    result.textContent = err.message
-                }
-                button.disabled = false
-                button.textContent = 'Resend shipping email'
-            })
-            return el('div', { class: 'resend' }, button, result)
-        }
-
-        // Tracking is both fields or neither; the BE stores only https URLs, since the URL becomes a link in the email.
-        const shipForm = (o) => {
+        // Ship and resend both take the tracking: both fields or neither. The BE stores only https URLs, since the URL
+        // becomes a link in the email. Both email the customer, which can't be undone, so they ask first.
+        const trackingForm = (o, { title, action, busy, hint, question, send }) => {
             const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
             const trackingNumber = el('input', { name: 'trackingNumber', maxlength: '255' })
-            const button = el('button', {}, 'Ship')
+            trackingUrl.value = o.trackingUrl ?? ''
+            trackingNumber.value = o.trackingNumber ?? ''
+            const button = el('button', {}, action)
             const error = el('div', { class: 'error', role: 'alert', hidden: '' })
 
             const showError = (message, fieldErrors = []) => {
@@ -135,14 +113,14 @@
                 error.hidden = false
             }
 
-            const form = el('form', { class: 'ship' },
-                el('h3', { class: 'label' }, 'Ship'),
-                el('div', { class: 'ship-fields' },
+            const form = el('form', { class: 'tracking-form' },
+                el('h3', { class: 'label' }, title),
+                el('div', { class: 'tracking-fields' },
                     el('label', {}, 'Tracking URL', trackingUrl),
                     el('label', {}, 'Tracking number', trackingNumber),
                     button,
                 ),
-                el('p', { class: 'muted' }, 'Tracking is optional: fill in both or neither.'),
+                el('p', { class: 'muted' }, hint),
                 error,
             )
 
@@ -152,29 +130,58 @@
                 const url = trackingUrl.value.trim()
                 const number = trackingNumber.value.trim()
                 if (!url !== !number) return showError('Fill in both the tracking URL and number, or neither.')
-
-                // Shipping emails the customer and can't be undone.
                 const email = o.customer?.email
-                if (!confirm(`Ship order #${o.id}${email ? ` and email ${email}` : ''}?`)) return
+                if (!confirm(`${question}${email ? ` to ${email}` : ''}?`)) return
 
                 button.disabled = true
-                button.textContent = 'Shipping…'
+                button.textContent = busy
+                const body = url ? { trackingUrl: url, trackingNumber: number } : {}
                 try {
-                    const result = await api(`/api/orders/${o.id}/ship`, {
-                        method: 'POST',
-                        body: url ? { trackingUrl: url, trackingNumber: number } : {},
-                    })
-                    form.closest('article').replaceWith(order(result.order, shipped(result)))
+                    form.closest('article').replaceWith(await send(body))
                 } catch (err) {
                     showError(err.message, err.fieldErrors)
                     button.disabled = false
-                    button.textContent = 'Ship'
+                    button.textContent = action
                 }
             })
             return form
         }
 
-        const order = (o, notice = null) => el('article', { class: 'order' },
+        const shipForm = (o) => trackingForm(o, {
+            title: 'Ship',
+            action: 'Ship',
+            busy: 'Shipping…',
+            hint: 'Tracking is optional: fill in both or neither.',
+            question: `Ship order #${o.id} and send the shipping email`,
+            send: async (body) => {
+                const result = await api(`/api/orders/${o.id}/ship`, { method: 'POST', body })
+                return order(result.order, result.emailSent
+                    ? notice('Shipped. The shipping email was sent.', true)
+                    : notice('Shipped, but the shipping email could not be sent. Resend it below.', false))
+            },
+        })
+
+        // For a failed send, a customer who lost the email, or a tracking correction. The BE stores the tracking before
+        // sending, so a failed send (502) still leaves the new tracking on the order.
+        const resendForm = (o) => trackingForm(o, {
+            title: 'Resend shipping email',
+            action: 'Resend',
+            busy: 'Sending…',
+            hint: 'Correct the tracking here if needed. Clear both fields to send without tracking.',
+            question: `Resend the shipping email for order #${o.id}`,
+            send: async (body) => {
+                try {
+                    const stored = await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST', body })
+                    return order(stored, notice('The shipping email was sent.', true))
+                } catch (err) {
+                    if (err.status !== 502) throw err
+                    const stored = { ...o, trackingUrl: body.trackingUrl ?? null, trackingNumber: body.trackingNumber ?? null }
+                    return order(stored, notice(err.message, false))
+                }
+            },
+        })
+
+        const order = (o, result = null) => el('article', { class: 'order' },
             el('header', {},
                 el('h2', {}, `#${o.id}`),
                 el('span', { class: `label status-${o.status.toLowerCase()}` }, STATUS_LABELS[o.status] ?? o.status),
@@ -193,9 +200,9 @@
                 ),
             ),
             tracking(o),
+            result,
             o.status === 'PLACED' ? shipForm(o) : null,
-            notice,
-            o.status === 'SHIPPED' ? resend(o) : null,
+            o.status === 'SHIPPED' ? resendForm(o) : null,
         )
 
         const status = document.getElementById('status')

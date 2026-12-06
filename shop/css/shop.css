@@ -549,35 +549,27 @@ th {
     white-space: pre-line;
 }
 
-.order .ship {
+.order .tracking-form {
     max-width: none;
     gap: 0.75rem;
     padding-top: 1rem;
     border-top: 1px solid #222;
 }
 
-.ship-fields {
+.tracking-fields {
     display: grid;
     grid-template-columns: 2fr 1fr auto;
     align-items: end;
     gap: 0.75rem;
 }
 
-.resend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-}
-
-.order .ship .error,
-.order > .error,
-.resend .error {
+.order .tracking-form .error,
+.order > .error {
     margin: 0;
 }
 
 @media (max-width: 600px) {
-    .ship-fields {
+    .tracking-fields {
         grid-template-columns: 1fr;
     }
 }
