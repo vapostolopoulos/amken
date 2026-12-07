@@ -209,7 +209,7 @@
         try {
             const orders = await api(`/api/orders?status=${filter}`)
             status.textContent = orders.length ? '' : EMPTY[filter]
-            document.getElementById('orders').append(...orders.map(order))
+            document.getElementById('orders').append(...orders.map((o) => order(o)))
         } catch {
             status.textContent = 'Could not load orders.'
         }
