@@ -100,7 +100,7 @@
         // Ship and resend both take the tracking: both fields or neither. The BE stores only https URLs, since the URL
         // becomes a link in the email. Both email the customer, which can't be undone, so they ask first.
         // Resend also takes the customer's email, since a mistyped address is a main cause of a failed send.
-        const trackingForm = (o, { title, action, busy, hint, question, withEmail = false, send }) => {
+        const trackingForm = (o, { title, action, busy, hint, question, withEmail = false, changeWarning = null, send }) => {
             const email = withEmail ? el('input', { name: 'email', type: 'email', required: '', maxlength: '254' }) : null
             if (email) email.value = o.customer?.email ?? ''
             const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
@@ -109,6 +109,12 @@
             trackingNumber.value = o.trackingNumber ?? ''
             const button = el('button', {}, action)
             const error = el('div', { class: 'error', role: 'alert', hidden: '' })
+
+            // Warns once a field differs from the order as stored, and clears when it's put back.
+            const fields = [email, trackingUrl, trackingNumber].filter((f) => f)
+            const stored = fields.map((f) => f.value)
+            const changed = () => fields.some((f, i) => f.value.trim() !== stored[i])
+            const warning = el('p', { class: 'warning', role: 'status', hidden: '' }, changeWarning ?? '')
 
             const showError = (message, fieldErrors = []) => {
                 error.replaceChildren(el('span', {}, message))
@@ -125,8 +131,11 @@
                     button,
                 ),
                 el('p', { class: 'muted' }, hint),
+                changeWarning ? warning : null,
                 error,
             )
+
+            if (changeWarning) form.addEventListener('input', () => { warning.hidden = !changed() })
 
             form.addEventListener('submit', async (e) => {
                 e.preventDefault()
@@ -135,7 +144,8 @@
                 const number = trackingNumber.value.trim()
                 if (!url !== !number) return showError('Fill in both the tracking URL and number, or neither.')
                 const to = email ? email.value.trim() : o.customer?.email
-                if (!confirm(`${question}${to ? ` to ${to}` : ''}?`)) return
+                const saves = changeWarning && changed() ? `\n\n${changeWarning}` : ''
+                if (!confirm(`${question}${to ? ` to ${to}` : ''}?${saves}`)) return
 
                 button.disabled = true
                 button.textContent = busy
@@ -174,6 +184,7 @@
             hint: 'Correct the email or tracking here if needed. Clear both tracking fields to send without tracking.',
             question: `Resend the shipping email for order #${o.id}`,
             withEmail: true,
+            changeWarning: 'This changes the order: the new email and tracking are saved, even if the send fails.',
             send: async (body) => {
                 try {
                     const stored = await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST', body })

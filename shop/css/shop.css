@@ -560,6 +560,11 @@ th {
     max-width: 24rem;
 }
 
+.warning {
+    color: #f0b44c;
+    font-size: 0.9rem;
+}
+
 .tracking-fields {
     display: grid;
     grid-template-columns: 2fr 1fr auto;
