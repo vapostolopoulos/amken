@@ -101,7 +101,7 @@
         // becomes a link in the email. Both email the customer, which can't be undone, so they ask first.
         // Resend also takes the customer's email, since a mistyped address is a main cause of a failed send.
         const trackingForm = (o, { title, action, busy, hint, question, withEmail = false, changeWarning = null, send }) => {
-            const email = withEmail ? el('input', { name: 'email', type: 'email', required: '', maxlength: '254' }) : null
+            const email = withEmail ? el('input', { name: 'email', type: 'email', required: '', maxlength: '255' }) : null
             if (email) email.value = o.customer?.email ?? ''
             const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
             const trackingNumber = el('input', { name: 'trackingNumber', maxlength: '255' })
@@ -176,7 +176,7 @@
         })
 
         // For a failed send, a customer who lost the email, or a correction to the address or tracking. The BE stores
-        // both before sending, so a failed send (502) still leaves them changed on the order.
+        // both before sending, so a failed send (emailSent: false) still returns the order with them changed.
         const resendForm = (o) => trackingForm(o, {
             title: 'Resend shipping email',
             action: 'Resend',
@@ -186,19 +186,10 @@
             withEmail: true,
             changeWarning: 'This changes the order: the new email and tracking are saved, even if the send fails.',
             send: async (body) => {
-                try {
-                    const stored = await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST', body })
-                    return order(stored, notice('The shipping email was sent.', true))
-                } catch (err) {
-                    if (err.status !== 502) throw err
-                    const stored = {
-                        ...o,
-                        customer: { ...o.customer, email: body.email },
-                        trackingUrl: body.trackingUrl ?? null,
-                        trackingNumber: body.trackingNumber ?? null,
-                    }
-                    return order(stored, notice(err.message, false))
-                }
+                const result = await api(`/api/orders/${o.id}/shipping-email`, { method: 'POST', body })
+                return order(result.order, result.emailSent
+                    ? notice('The shipping email was sent.', true)
+                    : notice('The shipping email could not be sent. Check the email address and try again.', false))
             },
         })
 
