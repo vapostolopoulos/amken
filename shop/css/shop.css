@@ -556,6 +556,10 @@ th {
     border-top: 1px solid #222;
 }
 
+.email-field {
+    max-width: 24rem;
+}
+
 .tracking-fields {
     display: grid;
     grid-template-columns: 2fr 1fr auto;
