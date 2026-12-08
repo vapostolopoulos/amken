@@ -1,5 +1,6 @@
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname)
-export const API = LOCAL ? 'http://localhost:8080' : 'https://api.amken.net'
+const STAGING = location.hostname === 'staging.amken.net'
+export const API = LOCAL ? 'http://localhost:8080' : STAGING ? 'https://staging-api.amken.net' : 'https://api.amken.net'
 
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL']
 

@@ -21,3 +21,8 @@ that origin.
 
 **Note:** the `_` prefix keeps this folder off the live site, because GitHub Pages (Jekyll) skips folders starting
 with `_`.
+
+## Staging
+
+`_dev/deploy-staging.sh` uploads the committed `HEAD` to https://staging.amken.net, which calls the staging API
+(`https://staging-api.amken.net`, Stripe test mode). Server setup is in eshop's `docs/DEPLOYMENT.md`.
