@@ -15,7 +15,7 @@ const COUNTRY_CODES = ('AD AE AF AG AI AL AM AO AQ AR AT AU AW AX AZ BA BB BD BE
 const COUNTRY_KEY = 'eshop.country'
 const regionName = new Intl.DisplayNames(['en'], { type: 'region' })
 
-const status = el('p', { class: 'muted' })
+const status = el('div', { class: 'cart-status' })
 const lines = el('ul', { class: 'cart-lines' })
 const countrySelect = el('select', { onchange: pickCountry },
   el('option', { value: '' }, 'Pick a country'),
@@ -26,7 +26,7 @@ const countrySelect = el('select', { onchange: pickCountry },
 try {
   countrySelect.value = localStorage.getItem(COUNTRY_KEY) ?? ''
 } catch {}
-// The select is narrow, so hovering shows the full country name.
+// A very long name can still be cut off, so hovering shows it in full.
 const showCountryTitle = () => (countrySelect.title = countrySelect.selectedOptions[0]?.text ?? '')
 showCountryTitle()
 const subtotalValue = el('span')
@@ -34,7 +34,7 @@ const shippingValue = el('span')
 const totalValue = el('span')
 const note = el('p', { class: 'error', role: 'status' })
 const error = el('p', { class: 'error', role: 'alert' })
-const checkoutButton = el('button', { onclick: checkout }, 'Checkout')
+const checkoutButton = el('button', { class: 'cta', onclick: checkout }, 'Checkout')
 const footer = el('div', { class: 'cart-footer' },
   el('label', { class: 'cart-country' }, 'Ship to', countrySelect),
   el('div', { class: 'cart-sums' },
@@ -46,16 +46,21 @@ const footer = el('div', { class: 'cart-footer' },
   el('p', { class: 'muted' }, 'Address and payment on the next page.'),
 )
 const page = document.getElementById('cart-page')
+const count = el('span', { class: 'count' })
+const closeButton = el('button', { class: 'close', 'aria-label': 'Close cart', onclick: () => drawer.close() })
+// Static markup, so innerHTML is safe here.
+closeButton.innerHTML = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>'
 // The panel fills the dialog, so a click whose target is the dialog itself landed on the backdrop.
-const drawer = el('dialog', { class: 'cart-drawer', 'aria-labelledby': 'cart-title', onclick: (e) => e.target === drawer && drawer.close() },
+const drawer = el('dialog', { class: 'cart-drawer cart-ui', 'aria-labelledby': 'cart-title', onclick: (e) => e.target === drawer && drawer.close() },
   el('div', { class: 'cart-panel' },
     el('div', { class: 'cart-head' },
-      el('h2', { id: 'cart-title' }, el('a', { href: new URL('../cart.html', import.meta.url).href }, 'Cart')),
-      el('button', { class: 'link', onclick: () => drawer.close() }, 'Close'),
+      el('h2', { id: 'cart-title' }, el('a', { href: new URL('../cart.html', import.meta.url).href }, 'Cart'), count),
+      closeButton,
     ),
     ...(page ? [] : [status, lines, footer]),
   ),
 )
+page?.classList.add('cart-ui')
 page?.append(status, lines, footer)
 const cartButton = el('button', { id: 'cart-button', class: 'nav-link cart-button', onclick: () => openCart() })
 // Static markup, so innerHTML is safe here. The count badge is CSS reading data-count (see showCartCount).
@@ -84,6 +89,18 @@ export async function openCart() {
   }
 }
 
+function emptyState() {
+  const icon = el('span', { class: 'cart-empty-icon' })
+  // Static markup, so innerHTML is safe here.
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>'
+  return el('div', { class: 'cart-empty' },
+    icon,
+    el('p', { class: 'cart-empty-title' }, 'Your cart is empty'),
+    el('p', {}, 'Shirts, hoodies and records are waiting in the shop.'),
+    el('a', { class: 'cta', href: new URL('../index.html', import.meta.url).href }, 'Start shopping'),
+  )
+}
+
 function render() {
   // Drop lines whose product or variant was removed since they were added.
   const rows = cart.get().flatMap((item) => {
@@ -93,7 +110,7 @@ function render() {
   })
   cart.set(rows.map((r) => r.item))
 
-  status.replaceChildren(...(rows.length ? [] : ['Your cart is empty. ', el('a', { href: new URL('../index.html', import.meta.url).href }, 'Start shopping')]))
+  status.replaceChildren(...(rows.length ? [] : [emptyState()]))
   footer.hidden = !rows.length
   lines.replaceChildren(...rows.map(({ item, p, v }) => {
     const href = new URL(`../product.html?id=${p.id}`, import.meta.url).href
@@ -103,17 +120,21 @@ function render() {
         el('a', { class: 'product-name', href }, p.name),
         el('p', { class: 'muted' }, v.size ? `${v.size} · ${formatPrice(p.price)}` : formatPrice(p.price)),
         el('div', { class: 'actions' },
-          el('input', {
-            type: 'number', min: '1', max: String(v.stock), value: String(item.qty),
-            'aria-label': `Quantity of ${p.name}`,
-            onchange: (e) => setQty(item, p, v, e.target.valueAsNumber),
-          }),
+          el('div', { class: 'qty', role: 'group', 'aria-label': `Quantity of ${p.name}` },
+            stepButton(item, 'minus', 'One less', item.qty <= 1, () => setQty(item, p, v, item.qty - 1)),
+            el('span', {}, String(item.qty)),
+            stepButton(item, 'plus', 'One more', item.qty >= v.stock, () => setQty(item, p, v, item.qty + 1)),
+          ),
           el('button', { class: 'link', onclick: () => update(item, 0) }, 'Remove'),
         ),
+        // Stock can drop below what's in the cart after it was added; checkout would refuse it.
+        item.qty > v.stock ? el('p', { class: 'error' }, `Only ${v.stock} in stock.`) : null,
       ),
       el('p', { class: 'price' }, formatPrice(p.price * item.qty)),
     )
   }))
+  const units = rows.reduce((sum, { item }) => sum + item.qty, 0)
+  count.textContent = units ? `(${units})` : ''
   subtotal = rows.reduce((sum, { item, p }) => sum + p.price * item.qty, 0)
   if (rows.length) quote()
 }
@@ -153,12 +174,24 @@ function showTotals() {
   checkoutButton.disabled = shipping === null
 }
 
+// Keyed so focus can find the same button again after render replaces the lines.
+const stepButton = (item, which, label, disabled, onclick) => el('button', {
+  'aria-label': label, 'data-step': `${item.variantId}:${which}`, ...(disabled ? { disabled: '' } : {}), onclick,
+}, which === 'minus' ? '−' : '+')
+
 function update(item, qty, message = '') {
+  const step = document.activeElement?.dataset?.step
   cart.set(cart.get().flatMap((i) =>
     i.variantId !== item.variantId ? [i] : qty > 0 ? [{ ...i, qty }] : [],
   ))
   render()
   note.textContent = message
+  // Keep keyboard focus on the stepper; if that button is now disabled, move to its other button.
+  if (step) {
+    const sel = (s) => lines.querySelector(`[data-step="${CSS.escape(s)}"]:not(:disabled)`)
+    const other = step.endsWith(':plus') ? step.replace(/:plus$/, ':minus') : step.replace(/:minus$/, ':plus')
+    ;(sel(step) ?? sel(other))?.focus()
+  }
 }
 
 // Out-of-range quantities snap back to 1 or the stock, and say why.
@@ -183,8 +216,8 @@ async function checkout() {
   }
 }
 
-// Warnings go away on the next click anywhere. pointerdown fires before the blur that commits a quantity input, so a
-// message that click triggers (or a checkout error arriving later) is set after this clears, and stays.
+// Warnings go away on the next click anywhere. pointerdown fires before the click, so a message that click triggers
+// (or a checkout error arriving later) is set after this clears, and stays.
 document.addEventListener('pointerdown', () => {
   note.textContent = error.textContent = ''
 })

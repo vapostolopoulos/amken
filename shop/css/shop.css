@@ -89,26 +89,7 @@ h1 {
     margin: 0.5rem 0 0 1.2rem;
 }
 
-/* Product grid */
-
-.product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.5rem;
-    list-style: none;
-}
-
-.product-card {
-    display: block;
-    padding: 1.5rem;
-    border: 1px solid #222;
-    text-decoration: none;
-    transition: border-color 0.3s ease;
-}
-
-.product-card:hover {
-    border-color: #666;
-}
+/* Storefront. Shared text styles first: the admin uses .label and .price too. */
 
 .label {
     font-size: 0.7rem;
@@ -129,53 +110,444 @@ h1 {
     color: #ccc;
 }
 
-.product-card img {
-    display: block;
-    width: 100%;
+/* The public shop pages take the admin's look: rounded surfaces, sentence case, soft greys. Colours come from the
+   variables in ../../css/style.css. */
+
+.shop h1 {
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+.shop .label {
+    font-size: 0.85rem;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text-2);
+}
+
+.shop .product-name {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.shop .price {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.shop .muted {
+    color: var(--text-2);
+    letter-spacing: normal;
+}
+
+/* Shop heading and category filter */
+
+.shop-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.shop-intro p {
+    color: var(--text-2);
+}
+
+.shop-intro nav {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* A segmented control, like the admin's nav. Scrolls sideways on narrow screens instead of wrapping. */
+.chips {
+    display: flex;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.chips::-webkit-scrollbar {
+    display: none;
+}
+
+.chips button {
+    padding: 0.4rem 0.95rem;
+    border: none;
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.chips button:hover {
+    color: var(--text);
+}
+
+.chips button[aria-pressed="true"] {
+    background: var(--text);
+    color: #000;
+    font-weight: 600;
+}
+
+.chips button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* Product grid */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+}
+
+.product-grid > li {
+    display: grid;
+}
+
+.product-grid li[hidden] {
+    display: none;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.product-card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    transform: translateY(-2px);
+}
+
+.product-card:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
+.card-media {
+    position: relative;
     aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--photo-bg);
+}
+
+.card-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    margin-bottom: 1rem;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.product-card:hover .card-media img {
+    transform: scale(1.03);
+}
+
+.card-media .placeholder {
+    object-fit: contain;
+    padding: 32%;
+    opacity: 0.12;
+}
+
+/* Faded, colours kept. */
+.sold-out .card-media img:not(.placeholder) {
+    opacity: 0.4;
+}
+
+
+/* A badge like the admin's stock badges, on a dark pill so it reads over any photo. */
+.tag {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.tag.low {
+    color: var(--warn);
+}
+
+.tag.out {
+    color: var(--bad);
+}
+
+.card-info {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem 1.15rem;
+}
+
+.card-info .product-name {
+    margin: 0;
+}
+
+.card-info .price {
+    margin-top: 0.4rem;
+    font-weight: 600;
+}
+
+/* Loading placeholders */
+
+.skeleton {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.skeleton .card-media,
+.skeleton .card-info span {
+    background: linear-gradient(90deg, var(--surface-2) 25%, #222 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+}
+
+.skeleton .card-info span {
+    display: block;
+    height: 0.8rem;
+    width: 60%;
+    border-radius: 4px;
+}
+
+.skeleton .card-info span:last-child {
+    width: 30%;
+}
+
+@keyframes shimmer {
+    to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton .card-media,
+    .skeleton .card-info span {
+        animation: none;
+    }
+
+    .product-card,
+    .card-media img {
+        transition: none;
+    }
+
+    .product-card:hover {
+        transform: none;
+    }
 }
 
 /* Product page */
 
 .product-detail {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
 }
 
-.gallery .cover {
+.gallery {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--photo-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+/* Swipeable on touch, scrolled by the arrows and thumbnails elsewhere. */
+.slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.slides::-webkit-scrollbar {
+    display: none;
+}
+
+.slides:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+}
+
+.slides img {
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    scroll-snap-align: start;
+}
+
+.slide-nav {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    color: var(--text);
+    background: rgb(0 0 0 / 0.65);
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.2s, border-color 0.15s;
+}
+
+.slide-nav:hover {
+    border-color: #888;
+}
+
+.slide-nav svg {
+    width: 18px;
+    height: 18px;
+}
+
+.slide-nav.prev {
+    left: 0.9rem;
+}
+
+.slide-nav.next {
+    right: 0.9rem;
+}
+
+.stage:hover .slide-nav,
+.slide-nav:focus-visible {
+    opacity: 1;
+}
+
+.stage .slide-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (hover: none) {
+    .slide-nav {
+        display: none;
+    }
+}
+
+.thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 0.5rem;
+}
+
+.thumbs button {
+    overflow: hidden;
+    padding: 0;
+    background: var(--photo-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    opacity: 0.55;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+
+.thumbs button:hover {
+    opacity: 0.9;
+}
+
+.thumbs button[aria-current="true"] {
+    opacity: 1;
+    border-color: var(--text);
+    box-shadow: 0 0 0 1px var(--text);
+}
+
+.thumbs img {
     display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
 }
 
-.thumbs {
+.product-info {
+    position: sticky;
+    top: 7rem;
+}
+
+.crumbs {
     display: flex;
-    flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-3);
 }
 
-.thumbs button {
-    padding: 0;
-    border-color: #333;
+.crumbs a {
+    color: var(--text-2);
+    text-decoration: none;
 }
 
-.thumbs img {
-    display: block;
-    width: 64px;
-    height: 64px;
-    object-fit: cover;
+.crumbs a:hover {
+    color: var(--text);
 }
 
-.product-detail .description {
-    color: #ccc;
-    line-height: 1.6;
-    margin: 1.5rem 0;
-    white-space: pre-line;
+.product-info h1 {
+    margin: 0 0 0.6rem;
+    font-size: 2rem;
+    line-height: 1.15;
+}
+
+.product-info > .price {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.size-head {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.size-head .label + .label {
+    color: var(--text);
+    font-weight: 600;
 }
 
 .sizes {
@@ -183,38 +555,201 @@ h1 {
     flex-wrap: wrap;
     gap: 0.5rem;
     list-style: none;
-    margin-top: 1rem;
+    margin-top: 0.6rem;
 }
 
 .sizes button {
-    padding: 0.5rem 1rem;
-    border-color: #444;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
+    min-width: 3.25rem;
+    padding: 0.6rem 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 
-.sizes button[aria-pressed="true"] {
-    border-color: #fff;
-    font-weight: 700;
+.sizes button:hover:not(:disabled) {
+    border-color: #666;
+    background: var(--surface-2);
+}
+
+.sizes button[aria-pressed="true"],
+.sizes button[aria-pressed="true"]:hover {
+    color: #000;
+    background: var(--text);
+    border-color: var(--text);
 }
 
 .sizes button:disabled {
     opacity: 1;
-    color: #666;
-    border-color: #222;
+    color: var(--text-3);
+    background: none;
+    border-color: var(--border);
     text-decoration: line-through;
     cursor: not-allowed;
+}
+
+.sizes button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+.stock-note {
+    min-height: 1.3rem;
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+    color: var(--warn);
 }
 
 .add-to-cart {
     display: grid;
     gap: 0.75rem;
-    justify-items: start;
-    margin-top: 2rem;
+    max-width: 420px;
+    margin-top: 0.75rem;
 }
 
 .add-to-cart .error {
     margin: 0;
+}
+
+/* The confirmation: a small card with a check, and a button to open the cart. */
+.add-to-cart .added {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.55rem 0.55rem 0.8rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.added-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: #000;
+    background: var(--ok);
+    border-radius: 50%;
+}
+
+.added-icon svg {
+    width: 0.85rem;
+    height: 0.85rem;
+}
+
+.add-to-cart .added > span:not(.added-icon) {
+    flex: 1;
+}
+
+.add-to-cart .view-cart {
+    padding: 0.45rem 0.9rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.add-to-cart .view-cart:hover {
+    background: #222;
+    border-color: #666;
+}
+
+.add-to-cart .view-cart:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+.product-info .description {
+    margin-top: 2rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--text-2);
+    line-height: 1.7;
+    white-space: pre-line;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+@media (max-width: 900px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .product-detail {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .product-info {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .card-info {
+        padding: 0.75rem 0.85rem 0.9rem;
+    }
+
+    .card-info .product-name {
+        font-size: 0.9rem;
+    }
+
+    .tag {
+        top: 0.5rem;
+        left: 0.5rem;
+        font-size: 0.7rem;
+    }
+
+    .product-info h1 {
+        font-size: 1.6rem;
+    }
+}
+
+/* Order result page */
+
+.result {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    max-width: 30rem;
+    margin: 3rem auto 0;
+    padding: 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.result img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.result h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.shop main .result .muted {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.result .cta {
+    width: auto;
+    margin-top: 0.75rem;
 }
 
 /* Forms and buttons */

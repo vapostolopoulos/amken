@@ -45,23 +45,42 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </a>
 
-    <div class="albums">
-        <a href="https://open.spotify.com/album/3sSuXv6lEPyHJxE5ppt1pg" class="album" target="_blank" rel="noopener noreferrer">
-            <div class="album-cover album-adrenaline" role="img" aria-label="Adrenaline Shot"></div>
-            <span class="album-title">Adrenaline Shot</span>
-            <span class="album-year">2014</span>
-        </a>
-        <a href="https://open.spotify.com/album/5EDK9ZcJIv2HLNGFFX0LsH" class="album" target="_blank" rel="noopener noreferrer">
-            <div class="album-cover album-theater" role="img" aria-label="Theater of the Absurd"></div>
-            <span class="album-title">Theater of the Absurd</span>
-            <span class="album-year">2017</span>
-        </a>
-        <a href="https://open.spotify.com/album/2FOf2yvHelJkhLuEBhxLi1" class="album" target="_blank" rel="noopener noreferrer">
-            <div class="album-cover album-passive" role="img" aria-label="Passive Aggression"></div>
-            <span class="album-title">Passive Aggression</span>
-            <span class="album-year">2022</span>
-        </a>
-    </div>
+    <main class="section">
+        <header class="section-intro">
+            <!-- The nav already highlights Music; the heading stays for screen readers. -->
+            <h1 class="visually-hidden">Music</h1>
+            <p>3 albums</p>
+        </header>
+        <ul class="album-grid">
+            <li>
+                <a href="https://open.spotify.com/album/3sSuXv6lEPyHJxE5ppt1pg" class="album-card" target="_blank" rel="noopener noreferrer">
+                    <div class="album-media"><img src="images/adrenaline.jpg" alt="Adrenaline Shot cover" loading="lazy"></div>
+                    <div class="album-info">
+                        <span class="album-title">Adrenaline Shot</span>
+                        <span class="album-year">2014</span>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="https://open.spotify.com/album/5EDK9ZcJIv2HLNGFFX0LsH" class="album-card" target="_blank" rel="noopener noreferrer">
+                    <div class="album-media"><img src="images/theater.jpg" alt="Theater of the Absurd cover" loading="lazy"></div>
+                    <div class="album-info">
+                        <span class="album-title">Theater of the Absurd</span>
+                        <span class="album-year">2017</span>
+                    </div>
+                </a>
+            </li>
+            <li>
+                <a href="https://open.spotify.com/album/2FOf2yvHelJkhLuEBhxLi1" class="album-card" target="_blank" rel="noopener noreferrer">
+                    <div class="album-media"><img src="images/passive.jpg" alt="Passive Aggression cover" loading="lazy"></div>
+                    <div class="album-info">
+                        <span class="album-title">Passive Aggression</span>
+                        <span class="album-year">2022</span>
+                    </div>
+                </a>
+            </li>
+        </ul>
+    </main>
 
     <script type="module" src="shop/js/cart.js"></script>
 </body>

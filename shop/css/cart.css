@@ -1,5 +1,7 @@
 /* Cart button and drawer (shop/js/cart.js), loaded on the band pages as well as the shop.
-   The band pages don't load shop.css, so the drawer's controls are styled here, scoped to it. */
+   The band pages don't load shop.css, so the drawer's controls are styled here, scoped to it.
+   The look matches the admin (shop/admin/admin.css): rounded surfaces, sentence case, soft greys. Colours come from
+   the variables in css/style.css, which every page with the cart loads first. */
 
 /* A circle, so it stays readable over the content scrolling beneath it. Vertically centered on the nav row. */
 .cart-button {
@@ -12,11 +14,17 @@
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    color: #fff;
-    background: #111;
-    border: 1px solid #333;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: 50%;
     cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.cart-button:hover {
+    border-color: #666;
+    background: var(--surface-2);
 }
 
 .cart-button svg {
@@ -32,8 +40,8 @@
     height: 1.1rem;
     padding: 0 0.25rem;
     border-radius: 999px;
-    background: #fff;
-    color: #050505;
+    background: var(--text);
+    color: #000;
     font-size: 0.65rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -48,16 +56,16 @@
 .cart-drawer {
     position: fixed;
     inset: 0 0 0 auto;
-    width: min(420px, 100vw);
+    width: min(440px, 100vw);
     height: 100%;
     max-width: none;
     max-height: none;
     margin: 0;
     padding: 0;
     border: none;
-    border-left: 1px solid #222;
-    background: #0b0b0b;
-    color: #fff;
+    border-left: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     transform: translateX(100%);
     transition: transform 0.3s ease, overlay 0.3s allow-discrete, display 0.3s allow-discrete;
 }
@@ -74,6 +82,7 @@
 
 .cart-drawer::backdrop {
     background: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(2px);
 }
 
 html:has(.cart-drawer[open]) {
@@ -83,90 +92,115 @@ html:has(.cart-drawer[open]) {
 .cart-panel {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
     height: 100%;
-    padding: 2rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
     overflow-y: auto;
 }
 
-.cart-drawer a {
-    color: inherit;
-}
+/* The white button: Checkout here, Add to cart and Back to the shop on the shop pages. */
 
-.cart-drawer button {
+.cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.8rem 1.25rem;
     font: inherit;
-    color: #fff;
-    background: none;
-    border: 1px solid #666;
-    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    color: #000;
+    background: var(--text);
+    border: 1px solid var(--text);
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: border-color 0.3s ease;
+    transition: background-color 0.15s, border-color 0.15s;
 }
 
-.cart-drawer button:hover {
-    border-color: #fff;
+.cta:hover:not(:disabled) {
+    background: #d4d4d4;
+    border-color: #d4d4d4;
 }
 
-.cart-drawer button:disabled,
-#cart-page button:disabled {
-    opacity: 0.5;
+.cta:disabled {
+    opacity: 1;
+    color: var(--text-3);
+    background: var(--surface-2);
+    border-color: var(--border);
     cursor: not-allowed;
 }
 
-.cart-drawer button.link {
+.cta:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* Cart contents, in the drawer and on cart.html. */
+
+/* :where keeps this weaker than .cta, which is a link in the empty cart. */
+:where(.cart-ui) a {
+    color: inherit;
+}
+
+/* :where keeps this reset weaker than .cta and the other button classes. */
+:where(.cart-ui) button {
+    font: inherit;
+    color: var(--text);
+    background: none;
     border: none;
     padding: 0;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    cursor: pointer;
 }
 
-.cart-drawer input,
-.cart-drawer select {
-    font: inherit;
-    font-size: 1rem;
-    color: #fff;
-    background: #111;
-    border: 1px solid #333;
-    padding: 0.6rem;
+.cart-ui button.link {
+    padding: 0.3rem 0.5rem;
+    margin-left: -0.5rem;
+    border-radius: 6px;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: color 0.15s, background-color 0.15s;
 }
 
-.cart-drawer input:focus,
-.cart-drawer select:focus {
-    outline: none;
-    border-color: #999;
+.cart-ui button.link:hover {
+    color: var(--bad);
+    background: rgb(248 113 113 / 0.1);
 }
 
-.cart-drawer .muted {
-    color: #999;
-    font-size: 0.9rem;
-    letter-spacing: 0.05em;
+.cart-ui :focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
 }
 
-.cart-drawer .error {
-    color: #ff6b6b;
+.cart-ui .muted {
+    color: var(--text-2);
     font-size: 0.9rem;
 }
 
-.cart-drawer .price {
-    color: #ccc;
+.cart-ui .error {
+    color: var(--bad);
+    font-size: 0.85rem;
 }
 
-.cart-drawer .actions {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
+.cart-ui .price {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 .cart-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
 }
 
 .cart-head h2 {
-    font-size: 1.1rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
 .cart-head h2 a {
@@ -178,66 +212,235 @@ html:has(.cart-drawer[open]) {
     text-underline-offset: 4px;
 }
 
+.cart-head .count {
+    margin-left: 0.4rem;
+    color: var(--text-3);
+    font-weight: 400;
+}
+
+.cart-ui .close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.cart-ui .close:hover {
+    border-color: #666;
+    background: var(--surface-2);
+}
+
+.cart-ui .close svg {
+    width: 14px;
+    height: 14px;
+}
+
 #cart-page {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
 }
 
 /* Narrow the cart page's main column so the heading and cart sit centered together. */
 .shop main:has(#cart-page) {
-    max-width: 800px;
+    max-width: 720px;
 }
 
 .shop main:has(#cart-page) h1,
-#cart-page > p {
+#cart-page > .cart-status {
     text-align: center;
+}
+
+/* Loading and error messages. */
+.cart-status {
+    color: var(--text-2);
+    font-size: 0.9rem;
+}
+
+.cart-status:empty {
+    display: none;
+}
+
+/* In the drawer, the empty cart sits in the middle of the panel. */
+.cart-panel > .cart-status:has(.cart-empty) {
+    flex: 1;
+    display: grid;
+    place-items: center;
+}
+
+.cart-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    max-width: 22rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+#cart-page .cart-empty {
+    max-width: none;
+    padding: 2.5rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.cart-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: 0.4rem;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.cart-empty-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.cart-empty-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.cart-empty .cta {
+    width: auto;
+    margin-top: 0.6rem;
+}
+
+/* On the page, the lines and the totals sit in cards like the drawer's panel. */
+#cart-page .cart-lines,
+#cart-page .cart-footer {
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+#cart-page .cart-lines:empty {
+    display: none;
 }
 
 .cart-lines {
     display: grid;
-    gap: 1.25rem;
     list-style: none;
 }
 
 .cart-lines li {
     display: grid;
-    grid-template-columns: 64px 1fr auto;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
     gap: 1rem;
     align-items: start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cart-lines li:first-child {
+    padding-top: 0;
+}
+
+.cart-lines li:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 .cart-lines img {
     display: block;
-    width: 64px;
-    height: 64px;
+    width: 72px;
+    height: 72px;
     object-fit: cover;
+    background: var(--photo-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
 }
 
 .cart-lines .product-name {
     display: block;
-    margin-bottom: 0.25rem;
+    margin: 0 0 0.2rem;
     font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
     text-decoration: none;
 }
 
+.cart-lines .product-name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.cart-lines .muted {
+    font-size: 0.85rem;
+}
+
 .cart-lines .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.6rem;
+}
+
+.cart-lines .error {
     margin-top: 0.5rem;
 }
 
-.cart-lines input {
-    width: 4.5rem;
+.qty {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.cart-ui .qty button {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    line-height: 1;
+    transition: background-color 0.15s;
+}
+
+.cart-ui .qty button:hover:not(:disabled) {
+    background: var(--surface-2);
+}
+
+.cart-ui .qty button:disabled {
+    color: var(--text-3);
+    cursor: not-allowed;
+}
+
+.qty span {
+    min-width: 1.75rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 .cart-footer {
     display: grid;
-    gap: 0.75rem;
+    gap: 1rem;
     margin-top: auto;
-    padding-top: 1.5rem;
-    border-top: 1px solid #222;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+}
+
+#cart-page .cart-footer {
+    margin-top: 0;
 }
 
 .cart-footer[hidden] {
@@ -253,42 +456,62 @@ html:has(.cart-drawer[open]) {
     margin: 0;
 }
 
+.cart-footer > .muted {
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Label above a full-width select: the drawer and the cart page column are both narrow on phones, and long
+   country names need the room. 1rem, so iOS doesn't zoom in when it's tapped. */
 .cart-country {
     display: grid;
     gap: 0.4rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #ccc;
+    font-size: 0.85rem;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text-2);
 }
 
-/* Narrow, so long names get cut off; the title tooltip shows the full name. Own chevron, close to the text. */
 .cart-country select {
-    justify-self: start;
-    width: 10rem;
-    max-width: 100%;
-    padding: 0.35rem 1.5rem 0.35rem 0.5rem;
-    font-size: 0.9rem;
-    text-transform: none;
-    letter-spacing: normal;
+    width: 100%;
+    padding: 0.65rem 2.25rem 0.65rem 0.75rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text);
     text-overflow: ellipsis;
+    background-color: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 0.6rem;
+    background-position: right 0.9rem center;
+    background-size: 0.7rem;
     cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cart-country select:focus {
+    outline: none;
+    border-color: #888;
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.08);
 }
 
 .cart-sums {
     display: grid;
-    gap: 0.4rem;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-2);
 }
 
 .cart-sums p {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
+}
+
+.cart-sums span {
+    font-variant-numeric: tabular-nums;
 }
 
 /* Red like other errors, but the same size as the other totals. */
@@ -298,9 +521,11 @@ html:has(.cart-drawer[open]) {
 }
 
 .cart-total {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 /* Phones: the centered nav fills the top row, so the button sits just below it. */
@@ -308,6 +533,21 @@ html:has(.cart-drawer[open]) {
     .cart-button {
         top: 3.25rem;
         right: 1rem;
+    }
+
+    #cart-page .cart-lines,
+    #cart-page .cart-footer {
+        padding: 1rem;
+    }
+
+    .cart-lines li {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        gap: 0.75rem;
+    }
+
+    .cart-lines img {
+        width: 56px;
+        height: 56px;
     }
 }
 

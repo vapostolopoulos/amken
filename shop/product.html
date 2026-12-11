@@ -48,6 +48,52 @@
         import { api, cart, el, formatPrice, SIZES } from './js/api.js'
         import { openCart } from './js/cart.js'
 
+        // At or below this many units left, the page says so.
+        const LOW_STOCK = 3
+
+        // Static markup, so innerHTML is safe here.
+        const icon = (path) => {
+            const span = el('span', { 'aria-hidden': 'true' })
+            span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+            return span.firstChild
+        }
+
+        // One photo per slide in a scroll-snap strip: swiped on phones, moved by the arrows and thumbnails elsewhere.
+        function gallery(p, images) {
+            const slides = el('div', { class: 'slides', tabindex: '0', 'aria-label': `Photos of ${p.name}` },
+                ...images.map((src, i) => el('img', { src, alt: i ? `${p.name}, photo ${i + 1}` : p.name, ...(i ? { loading: 'lazy' } : {}) })),
+            )
+            if (images.length === 1) return el('div', { class: 'gallery' }, el('div', { class: 'stage' }, slides))
+
+            // 0 until the gallery is on the page and has a width.
+            const current = () => (slides.clientWidth ? Math.round(slides.scrollLeft / slides.clientWidth) : 0)
+            // Marks the target right away; swipes are marked from the scroll position as they settle.
+            const go = (i) => {
+                slides.scrollTo({ left: i * slides.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+                mark(i)
+            }
+            const prev = el('button', { type: 'button', class: 'slide-nav prev', 'aria-label': 'Previous photo', onclick: () => go(current() - 1) }, icon('M15 18l-6-6 6-6'))
+            const next = el('button', { type: 'button', class: 'slide-nav next', 'aria-label': 'Next photo', onclick: () => go(current() + 1) }, icon('M9 18l6-6-6-6'))
+            const thumbs = images.map((src, i) =>
+                el('button', { type: 'button', 'aria-label': `Show photo ${i + 1}`, onclick: () => go(i) }, el('img', { src, alt: '' })),
+            )
+            const mark = (i = current()) => {
+                thumbs.forEach((t, j) => t.setAttribute('aria-current', j === i))
+                prev.disabled = i === 0
+                next.disabled = i === images.length - 1
+            }
+            let frame = 0
+            slides.addEventListener('scroll', () => {
+                cancelAnimationFrame(frame)
+                frame = requestAnimationFrame(() => mark())
+            }, { passive: true })
+            mark()
+            return el('div', { class: 'gallery' },
+                el('div', { class: 'stage' }, slides, prev, next),
+                el('div', { class: 'thumbs' }, ...thumbs),
+            )
+        }
+
         const status = document.getElementById('status')
         const id = new URLSearchParams(location.search).get('id')
         try {
@@ -59,17 +105,18 @@
             const sized = SIZES.flatMap((size) => p.variants.filter((v) => v.size === size))
             const soldOut = p.variants.every((v) => v.stock === 0)
             const images = p.images ?? []
-            const cover = images.length ? el('img', { class: 'cover', src: images[0], alt: p.name }) : null
-            const gallery = el('div', { class: 'gallery' },
-                cover,
-                images.length > 1 ? el('div', { class: 'thumbs' }, ...images.map((src) =>
-                    el('button', { onclick: () => { cover.src = src } }, el('img', { src, alt: '' })),
-                )) : null,
-            )
             // Unsized products start on their single variant; sized ones wait for a pick.
             let picked = sized.length ? null : p.variants[0]
             const note = el('p', { role: 'status' })
-            // Warnings show in red, confirmations in grey.
+            const stockNote = el('p', { class: 'stock-note' })
+            const pickedSize = el('span', { class: 'label' })
+            const showStock = () => {
+                const left = picked?.stock
+                stockNote.textContent = picked && left > 0 && left <= LOW_STOCK
+                    ? `Only ${left} left${picked.size ? ` in ${picked.size}` : ''}`
+                    : ''
+            }
+            // Warnings show in red, confirmations with a check.
             const say = (cls, ...text) => {
                 note.className = cls
                 note.replaceChildren(...text)
@@ -81,11 +128,13 @@
                 el('button', {
                     type: 'button',
                     'aria-pressed': 'false',
-                    ...(v.stock > 0 ? {} : { disabled: '' }),
+                    ...(v.stock > 0 ? {} : { disabled: '', 'aria-label': `${v.size}, sold out` }),
                     onclick: (e) => {
                         picked = v
                         sizeButtons.forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget))
-                        note.textContent = ''
+                        pickedSize.textContent = v.size
+                        say('', '')
+                        showStock()
                     },
                 }, v.size),
             )
@@ -93,27 +142,47 @@
                 if (!picked) return say('error', 'Pick a size.')
                 if (cart.qty(picked.id) >= picked.stock) return say('error', `Only ${picked.stock} in stock.`)
                 cart.add(p.id, picked.id)
-                say('muted', 'Added. ', el('button', { class: 'link', onclick: openCart }, 'View cart'))
+                const check = el('span', { class: 'added-icon', 'aria-hidden': 'true' })
+                // Static markup, so innerHTML is safe here.
+                check.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>'
+                say('added', check, el('span', {}, 'Added to your cart'), el('button', { type: 'button', class: 'view-cart', onclick: openCart }, 'View cart'))
             }
+            showStock()
+            const category = `index.html?category=${encodeURIComponent(p.category)}`
             document.getElementById('product').append(
-                ...(images.length ? [gallery] : []),
-                el('div', {},
-                    el('p', { class: 'label' }, p.category),
+                ...(images.length ? [gallery(p, images)] : []),
+                el('div', { class: 'product-info' },
+                    el('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' },
+                        el('a', { href: 'index.html' }, 'Merch'), el('span', { 'aria-hidden': 'true' }, '/'),
+                        el('a', { href: category }, p.category),
+                    ),
                     el('h1', {}, p.name),
                     el('p', { class: 'price' }, formatPrice(p.price)),
-                    el('p', { class: 'description' }, p.description),
                     ...(sized.length ? [
-                        el('p', { class: 'label' }, 'Sizes'),
+                        el('div', { class: 'size-head' }, el('span', { class: 'label' }, 'Size'), pickedSize),
                         el('ul', { class: 'sizes' }, ...sizeButtons.map((b) => el('li', {}, b))),
                     ] : []),
-                    soldOut ? el('p', { class: 'label' }, 'Sold out') : el('div', { class: 'add-to-cart' },
-                        el('button', { onclick: addToCart }, 'Add to cart'),
+                    stockNote,
+                    el('div', { class: 'add-to-cart' },
+                        soldOut
+                            ? el('button', { class: 'cta', disabled: '' }, 'Sold out')
+                            : el('button', { class: 'cta', onclick: addToCart }, 'Add to cart'),
                         note,
                     ),
+                    el('p', { class: 'description' }, p.description),
                 ),
             )
         } catch (e) {
-            status.textContent = e.status === 404 ? 'This product no longer exists.' : 'The shop is unavailable right now. Try again later.'
+            if (e.status === 404) {
+                document.title = 'AMKEN — Product not found'
+                status.replaceWith(el('div', { class: 'result' },
+                    el('h1', {}, 'Product not found'),
+                    el('p', { class: 'muted' }, 'This product no longer exists or has moved.'),
+                    el('a', { class: 'cta', href: 'index.html' }, 'Back to the shop'),
+                ))
+            } else {
+                status.textContent = 'The shop is unavailable right now. Try again later.'
+            }
         }
     </script>
 </body>

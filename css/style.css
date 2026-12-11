@@ -4,6 +4,35 @@
     box-sizing: border-box;
 }
 
+/* Colours and radii shared by every page: the band sections, the shop (shop/css) and its cart. The admin keeps its
+   own copy in shop/admin/admin.css. */
+:root {
+    --bg: #070707;
+    --surface: #111;
+    --surface-2: #181818;
+    --border: #232323;
+    --border-strong: #3a3a3a;
+    --text: #f4f4f4;
+    --text-2: #a3a3a3;
+    --text-3: #6b6b6b;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --radius: 12px;
+    --radius-sm: 8px;
+    /* Behind product photos: a soft light spot, so black items on a transparent background still stand out. */
+    --photo-bg: radial-gradient(circle at 50% 45%, #2a2a2a, #151515 72%);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 html {
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
@@ -142,113 +171,6 @@ body {
     100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
 }
 
-@keyframes glitch-3 {
-    0%   { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-    4%   { opacity: 0.5; clip-path: inset(15% 0 80% 0); transform: translate(-25px, 1px); }
-    6%   { opacity: 0; }
-    11%  { opacity: 0.35; clip-path: inset(50% 0 40% 0); transform: translate(35px, -2px); }
-    13%  { opacity: 0; }
-    19%  { opacity: 0.55; clip-path: inset(80% 0 10% 0); transform: translate(-15px); }
-    21%  { opacity: 0; }
-    28%  { opacity: 0.4; clip-path: inset(5% 0 90% 0); transform: translate(20px, 3px); }
-    30%  { opacity: 0; }
-    36%  { opacity: 0.45; clip-path: inset(40% 0 50% 0); transform: translate(-40px, -1px); }
-    38%  { opacity: 0; }
-    45%  { opacity: 0.3; clip-path: inset(65% 0 28% 0); transform: translate(25px, 2px); }
-    47%  { opacity: 0; }
-    54%  { opacity: 0.5; clip-path: inset(22% 0 68% 0); transform: translate(-30px, -3px); }
-    56%  { opacity: 0; }
-    63%  { opacity: 0.4; clip-path: inset(75% 0 15% 0); transform: translate(15px, 1px); }
-    65%  { opacity: 0; }
-    72%  { opacity: 0.35; clip-path: inset(10% 0 85% 0); transform: translate(-35px); }
-    74%  { opacity: 0; }
-    82%  { opacity: 0.55; clip-path: inset(55% 0 38% 0); transform: translate(30px, -2px); }
-    84%  { opacity: 0; }
-    92%  { opacity: 0.25; clip-path: inset(30% 0 60% 0); transform: translate(-20px, 3px); }
-    94%  { opacity: 0; }
-    100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-}
-
-@keyframes glitch-4 {
-    0%   { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-    6%   { opacity: 0.35; clip-path: inset(35% 0 55% 0); transform: translate(18px, -1px); }
-    8%   { opacity: 0; }
-    13%  { opacity: 0.55; clip-path: inset(70% 0 20% 0); transform: translate(-25px, 2px); }
-    15%  { opacity: 0; }
-    21%  { opacity: 0.45; clip-path: inset(8% 0 85% 0); transform: translate(40px, -3px); }
-    23%  { opacity: 0; }
-    29%  { opacity: 0.3; clip-path: inset(45% 0 45% 0); transform: translate(-18px); }
-    31%  { opacity: 0; }
-    38%  { opacity: 0.5; clip-path: inset(85% 0 8% 0); transform: translate(28px, 1px); }
-    40%  { opacity: 0; }
-    47%  { opacity: 0.4; clip-path: inset(20% 0 72% 0); transform: translate(-45px, -2px); }
-    49%  { opacity: 0; }
-    55%  { opacity: 0.55; clip-path: inset(60% 0 30% 0); transform: translate(22px, 3px); }
-    57%  { opacity: 0; }
-    64%  { opacity: 0.25; clip-path: inset(5% 0 90% 0); transform: translate(-30px, -1px); }
-    66%  { opacity: 0; }
-    73%  { opacity: 0.5; clip-path: inset(50% 0 42% 0); transform: translate(38px, 2px); }
-    75%  { opacity: 0; }
-    83%  { opacity: 0.35; clip-path: inset(75% 0 18% 0); transform: translate(-15px, -3px); }
-    85%  { opacity: 0; }
-    94%  { opacity: 0.45; clip-path: inset(15% 0 78% 0); transform: translate(25px, 1px); }
-    96%  { opacity: 0; }
-    100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-}
-
-@keyframes glitch-5 {
-    0%   { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-    3%   { opacity: 0.45; clip-path: inset(10% 0 85% 0); transform: translate(-35px, 2px); }
-    5%   { opacity: 0; }
-    9%   { opacity: 0.5; clip-path: inset(55% 0 38% 0); transform: translate(28px, -1px); }
-    11%  { opacity: 0; }
-    17%  { opacity: 0.35; clip-path: inset(25% 0 65% 0); transform: translate(-22px, -3px); }
-    19%  { opacity: 0; }
-    25%  { opacity: 0.55; clip-path: inset(80% 0 12% 0); transform: translate(42px, 1px); }
-    27%  { opacity: 0; }
-    34%  { opacity: 0.4; clip-path: inset(40% 0 52% 0); transform: translate(-18px, -2px); }
-    36%  { opacity: 0; }
-    43%  { opacity: 0.3; clip-path: inset(5% 0 90% 0); transform: translate(32px, 3px); }
-    45%  { opacity: 0; }
-    52%  { opacity: 0.5; clip-path: inset(65% 0 28% 0); transform: translate(-28px, -1px); }
-    54%  { opacity: 0; }
-    61%  { opacity: 0.45; clip-path: inset(18% 0 75% 0); transform: translate(15px, 2px); }
-    63%  { opacity: 0; }
-    70%  { opacity: 0.25; clip-path: inset(85% 0 8% 0); transform: translate(-40px, -3px); }
-    72%  { opacity: 0; }
-    80%  { opacity: 0.5; clip-path: inset(50% 0 40% 0); transform: translate(22px, 1px); }
-    82%  { opacity: 0; }
-    90%  { opacity: 0.35; clip-path: inset(30% 0 62% 0); transform: translate(-15px, -2px); }
-    92%  { opacity: 0; }
-    100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-}
-
-@keyframes glitch-6 {
-    0%   { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-    7%   { opacity: 0.3; clip-path: inset(42% 0 50% 0); transform: translate(25px, -2px); }
-    9%   { opacity: 0; }
-    15%  { opacity: 0.55; clip-path: inset(8% 0 88% 0); transform: translate(-32px, 1px); }
-    17%  { opacity: 0; }
-    24%  { opacity: 0.45; clip-path: inset(72% 0 18% 0); transform: translate(18px, -3px); }
-    26%  { opacity: 0; }
-    32%  { opacity: 0.35; clip-path: inset(22% 0 68% 0); transform: translate(-42px, 2px); }
-    34%  { opacity: 0; }
-    41%  { opacity: 0.5; clip-path: inset(58% 0 35% 0); transform: translate(30px, -1px); }
-    43%  { opacity: 0; }
-    50%  { opacity: 0.25; clip-path: inset(12% 0 82% 0); transform: translate(-25px, 3px); }
-    52%  { opacity: 0; }
-    59%  { opacity: 0.55; clip-path: inset(45% 0 48% 0); transform: translate(20px, -2px); }
-    61%  { opacity: 0; }
-    68%  { opacity: 0.4; clip-path: inset(78% 0 15% 0); transform: translate(-38px, 1px); }
-    70%  { opacity: 0; }
-    78%  { opacity: 0.3; clip-path: inset(32% 0 58% 0); transform: translate(12px, -3px); }
-    80%  { opacity: 0; }
-    88%  { opacity: 0.5; clip-path: inset(65% 0 30% 0); transform: translate(-22px, 2px); }
-    90%  { opacity: 0; }
-    98%  { opacity: 0.35; clip-path: inset(15% 0 78% 0); transform: translate(35px, -1px); }
-    100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0); }
-}
-
 .enter-link {
     position: fixed;
     top: 2rem;
@@ -267,66 +189,92 @@ body {
     opacity: 1;
 }
 
+/* A pill like the nav: same glass background and border, so the two read as one set. Lined up with the nav row. */
 .socials-bar {
     position: fixed;
-    top: 2rem;
+    top: 1.1rem;
     left: 2rem;
-    z-index: 10;
+    z-index: 100;
     display: flex;
     flex-direction: column;
-    gap: 1.2rem;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    background: rgb(17 17 17 / 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
 }
 
 .social-icon {
-    color: #fff;
-    opacity: 0.7;
-    transition: opacity 0.3s ease;
-    width: 22px;
-    height: 22px;
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--text-2);
+    border-radius: 50%;
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .social-icon:hover {
-    opacity: 1;
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.social-icon:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
 }
 
 .social-icon svg {
-    width: 100%;
-    height: 100%;
+    width: 18px;
+    height: 18px;
 }
 
+/* A pill-shaped switch, like the shop and its admin: sentence case, the current section in white. Top lines it up
+   with the cart button (shop/css/cart.css). */
 .nav-links {
     position: fixed;
-    top: 2rem;
+    top: 1.2rem;
     left: 50%;
     transform: translateX(-50%);
     z-index: 100;
     display: flex;
-    gap: 2rem;
+    gap: 0.25rem;
     align-items: center;
+    padding: 0.25rem;
+    background: rgb(17 17 17 / 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
 }
 
 .nav-link {
-    color: #fff;
-    text-decoration: none;
-    font-size: 0.9rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.7;
-    transition: opacity 0.3s ease;
-    cursor: pointer;
     display: inline-block;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
 }
 
 .nav-link:hover {
-    opacity: 1;
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
+    color: var(--text);
 }
 
 .nav-link.active {
-    opacity: 1;
-    font-weight: 700;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    color: #000;
+    background: var(--text);
+    font-weight: 600;
+}
+
+.nav-link:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
 }
 
 .corner-link {
@@ -354,30 +302,38 @@ body {
     transform: translateX(-50%);
 }
 
+/* A circle like the cart button (shop/css/cart.css), the same width as the socials pill above it. */
 .back-arrow {
     position: fixed;
     left: 2rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    opacity: 0.7;
-    color: #fff;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--text);
     text-decoration: none;
-    transition: opacity 0.3s ease;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    transition: border-color 0.15s, background-color 0.15s;
 }
 
 .back-arrow:hover {
-    opacity: 1;
+    border-color: #666;
+    background: var(--surface-2);
+}
+
+.back-arrow:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
 }
 
 .back-arrow svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
 }
 
 
@@ -396,156 +352,163 @@ body {
     right: 2rem;
 }
 
-.music {
-    background-color: #050505;
+/* Music and Shows: scrolling pages in the shop's look (rounded cards, sentence case, white buttons). */
+
+body.music,
+body.shows,
+body.not-found {
+    width: auto;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    overflow-x: hidden;
+    background: var(--bg);
 }
 
-.music .albums {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    z-index: 10;
+.section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 7rem 5rem 4rem;
+}
+
+.section-intro {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 5rem 6rem;
-    text-align: center;
-    padding: 8rem 2rem 4rem;
-    max-width: 640px;
-    margin: 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    color: var(--text-2);
 }
 
-.music .album {
+.cta svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.album-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+}
+
+.album-grid > li {
+    display: grid;
+}
+
+.album-card {
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
-    align-items: center;
-    width: 200px;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.album-cover {
-    width: 200px;
-    height: 200px;
-    background-size: cover;
-    background-position: center;
-    position: relative;
     overflow: hidden;
-    filter: grayscale(0.15) brightness(0.88) contrast(1.05);
-    transition: filter 0.4s ease, transform 0.4s ease;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
 }
 
-.album-adrenaline,
-.album-adrenaline::before,
-.album-adrenaline::after {
-    background-image: url('../images/adrenaline.jpg');
+.album-card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+    transform: translateY(-2px);
 }
 
-.album-theater,
-.album-theater::before,
-.album-theater::after {
-    background-image: url('../images/theater.jpg');
+.album-card:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
 }
 
-.album-passive,
-.album-passive::before,
-.album-passive::after {
-    background-image: url('../images/passive.jpg');
+.album-media {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--surface-2);
 }
 
-.album-cover::before,
-.album-cover::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
+.album-media img {
+    display: block;
     width: 100%;
     height: 100%;
-    background-size: cover;
-    background-position: center;
-    opacity: 0;
-    pointer-events: none;
-    mix-blend-mode: normal;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.album-adrenaline::before { animation: glitch-1 2.8s infinite step-end; }
-.album-adrenaline::after  { animation: glitch-2 3.5s infinite step-end; }
-
-.album-theater::before { animation: glitch-3 3.1s infinite step-end; }
-.album-theater::after  { animation: glitch-4 2.3s infinite step-end; }
-
-.album-passive::before { animation: glitch-5 2.5s infinite step-end; }
-.album-passive::after  { animation: glitch-6 3.7s infinite step-end; }
-
-.album:hover .album-cover {
-    filter: grayscale(0) brightness(1) contrast(1);
+.album-card:hover .album-media img {
     transform: scale(1.03);
 }
 
+.album-info {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem 1.15rem;
+}
+
 .album-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #fff;
-    cursor: default;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 .album-year {
-    font-size: 0.7rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #ccc;
-}
-
-.shows {
-    background-color: #050505;
-}
-
-.shows-content {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
-    padding: 10rem 2rem 2rem;
-    text-align: center;
-}
-
-.shows-heading {
-    font-size: 1.8rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #fff;
-    margin-bottom: 1.5rem;
-}
-
-.shows-text {
-    font-size: 0.9rem;
-    letter-spacing: 0.05em;
-    color: #999;
-    margin-bottom: 1rem;
-}
-
-.shows-link {
     font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    color: #ccc;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.3s ease;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
 }
 
-.shows-link:hover {
-    color: #fff;
+.empty-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    max-width: 30rem;
+    margin: 3rem auto 0;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.empty-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.empty-card h1 {
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+}
+
+.empty-card p {
+    color: var(--text-2);
+    line-height: 1.6;
+}
+
+.empty-card .cta {
+    width: auto;
+    margin-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .album-card,
+    .album-media img {
+        transition: none;
+    }
+
+    .album-card:hover {
+        transform: none;
+    }
 }
 
 .videos {
@@ -594,107 +557,74 @@ body {
     z-index: 10;
 }
 
-.yt-button {
-    display: inline-flex;
-    align-items: center;
+.cta.yt-button {
+    width: auto;
     gap: 0.6rem;
-    padding: 0.8rem 1.5rem;
-    border: 1px solid #fff;
-    color: #fff;
-    text-decoration: none;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.8;
-    transition: opacity 0.3s ease, background-color 0.3s ease;
-    background-color: rgba(0, 0, 0, 0.4);
-}
-
-.yt-button:hover {
-    opacity: 1;
-    background-color: rgba(0, 0, 0, 0.6);
-}
-
-.yt-button svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
+    padding: 0.85rem 1.4rem;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
 }
 
 .yt-label-mobile {
     display: none;
 }
 
-.not-found {
-    background-color: #050505;
-}
-
-.not-found-content {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 6rem 2rem;
-    text-align: center;
-}
-
-/* The big 404 reuses the background's glitch keyframes on two offset copies of the text. */
+/* 404: the empty card of Shows, with the code as its icon. */
 .not-found-code {
-    position: relative;
-    font-size: clamp(6rem, 22vw, 14rem);
-    font-weight: 700;
-    letter-spacing: 0.05em;
+    font-size: 4.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
     line-height: 1;
-    margin-bottom: 1.5rem;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
 }
 
-.not-found-code::before,
-.not-found-code::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
+.empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
 }
 
-.not-found-code::before {
-    animation: glitch-1 2.8s infinite step-end;
+.empty-card .empty-actions .cta {
+    margin-top: 0;
 }
 
-.not-found-code::after {
-    animation: glitch-2 3.5s infinite step-end;
+/* The dark outlined button, next to the white .cta (shop/css/cart.css, which loads later: hence .cta.cta-secondary). */
+.cta.cta-secondary {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+}
+
+.cta.cta-secondary:hover:not(:disabled) {
+    background: #222;
+    border-color: #666;
 }
 
 @media (max-width: 600px) {
     .enter-link,
-    .corner-link,
-    .nav-link {
+    .corner-link {
         font-size: 1.0rem;
         letter-spacing: 0.05em;
     }
 
     .nav-links {
-        gap: 1.0rem;
-        top: 1.2rem;
+        top: 0.9rem;
+        gap: 0.1rem;
+    }
+
+    .nav-link {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
     }
 
     .socials-bar {
-        position: fixed;
         top: auto;
         bottom: 1.2rem;
         left: 50%;
         transform: translateX(-50%);
         flex-direction: row;
-        gap: 1.2rem;
-        z-index: 100;
-    }
-
-    .social-icon {
-        width: 22px;
-        height: 22px;
     }
 
     /* On phones the bottom bar covers scrolling content, so only the home page keeps it. */
@@ -723,48 +653,29 @@ body {
         right: 1.2rem;
     }
 
-    .music .albums {
-        flex-direction: column;
-        align-items: center;
-        gap: 3rem;
-        padding: 6rem 1rem 5rem;
-        max-width: 100%;
-    }
-
-    .music .album {
-        width: 240px;
-    }
-
-    .album-cover {
-        width: 240px;
-        height: 240px;
-    }
-
-    .album-title {
-        font-size: 0.65rem;
-    }
-
-    .album-year {
-        font-size: 0.55rem;
-    }
-
     .back-arrow {
-        left: 1rem;
-        width: 32px;
-        height: 32px;
+        left: 0.75rem;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .section {
+        padding: 5rem 3.25rem 3rem;
+    }
+
+    .album-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .empty-card {
+        margin-top: 1.5rem;
+        padding: 2rem 1.25rem;
     }
 
     .back-arrow svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .shows-content {
-        padding: 7rem 1.5rem 2rem;
-    }
-
-    .shows-heading {
-        font-size: 1.4rem;
+        width: 18px;
+        height: 18px;
     }
 
     .video-fullscreen iframe,
@@ -779,9 +690,8 @@ body {
         display: none;
     }
 
-    .yt-button {
-        font-size: 0.75rem;
-        padding: 0.6rem 1.2rem;
+    .cta.yt-button {
+        padding: 0.75rem 1.2rem;
     }
 
     .yt-label-desktop {

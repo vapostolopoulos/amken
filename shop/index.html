@@ -40,29 +40,91 @@
     </a>
 
     <main>
-        <p id="status" class="muted">Loading…</p>
-        <ul id="products" class="product-grid"></ul>
+        <header class="shop-intro">
+            <!-- The nav already highlights Merch; the heading stays for screen readers. -->
+            <h1 class="visually-hidden">Merch</h1>
+            <p id="count"></p>
+            <nav id="filters" aria-label="Categories" hidden><ul class="chips"></ul></nav>
+        </header>
+        <p id="status" class="muted" hidden></p>
+        <ul id="products" class="product-grid" aria-busy="true">
+            <li class="skeleton" aria-hidden="true"><div class="card-media"></div><div class="card-info"><span></span><span></span></div></li>
+            <li class="skeleton" aria-hidden="true"><div class="card-media"></div><div class="card-info"><span></span><span></span></div></li>
+            <li class="skeleton" aria-hidden="true"><div class="card-media"></div><div class="card-info"><span></span><span></span></div></li>
+        </ul>
     </main>
 
     <script type="module">
         import { api, el, formatPrice } from './js/api.js'
         import './js/cart.js'
 
+        // At or below this many units left, a card says so.
+        const LOW_STOCK = 3
+
         const status = document.getElementById('status')
-        try {
-            const products = await api('/api/products')
-            status.textContent = products.length ? '' : 'Nothing for sale right now.'
-            document.getElementById('products').append(...products.map((p) =>
-                el('li', {},
-                    el('a', { class: 'product-card', href: `product.html?id=${p.id}` },
-                        p.images?.length ? el('img', { src: p.images[0], alt: p.name, loading: 'lazy' }) : null,
-                        el('p', { class: 'label' }, p.category),
+        const grid = document.getElementById('products')
+        const filters = document.getElementById('filters')
+
+        const units = (p) => p.variants.reduce((sum, v) => sum + v.stock, 0)
+
+        const stockTag = (n) =>
+            !n ? el('span', { class: 'tag out' }, 'Sold out')
+                : n <= LOW_STOCK ? el('span', { class: 'tag low' }, `Only ${n} left`)
+                    : null
+
+        const card = (p) => {
+            const n = units(p)
+            const cover = p.images?.[0]
+            return el('li', { 'data-category': p.category },
+                el('a', { class: n ? 'product-card' : 'product-card sold-out', href: `product.html?id=${encodeURIComponent(p.id)}` },
+                    el('div', { class: 'card-media' },
+                        cover
+                            ? el('img', { src: cover, alt: p.name, loading: 'lazy' })
+                            : el('img', { class: 'placeholder', src: '../images/emblem-white.png', alt: '' }),
+                        stockTag(n),
+                    ),
+                    el('div', { class: 'card-info' },
                         el('p', { class: 'product-name' }, p.name),
+                        el('p', { class: 'label' }, p.category),
                         el('p', { class: 'price' }, formatPrice(p.price)),
                     ),
                 ),
-            ))
+            )
+        }
+
+        // The chosen category goes in the URL, so a filtered view can be linked and survives the back button.
+        function showCategory(category) {
+            for (const li of grid.children) li.hidden = Boolean(category) && li.dataset.category !== category
+            for (const b of filters.querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === category)
+            const shown = [...grid.children].filter((li) => !li.hidden).length
+            document.getElementById('count').textContent = `${shown} product${shown === 1 ? '' : 's'}`
+            const url = new URL(location.href)
+            if (category) url.searchParams.set('category', category)
+            else url.searchParams.delete('category')
+            history.replaceState(null, '', url)
+        }
+
+        try {
+            const products = await api('/api/products')
+            grid.replaceChildren(...products.map(card))
+            grid.removeAttribute('aria-busy')
+            status.hidden = Boolean(products.length)
+            status.textContent = 'Nothing for sale right now.'
+            if (products.length) document.getElementById('count').textContent = `${products.length} product${products.length === 1 ? '' : 's'}`
+
+            // In the order the products come in; a filter only helps with two or more.
+            const categories = [...new Set(products.map((p) => p.category))]
+            if (categories.length > 1) {
+                filters.querySelector('ul').append(...['', ...categories].map((c) =>
+                    el('li', {}, el('button', { type: 'button', value: c, 'aria-pressed': 'false', onclick: () => showCategory(c) }, c || 'All')),
+                ))
+                filters.hidden = false
+                const wanted = new URLSearchParams(location.search).get('category')
+                showCategory(categories.includes(wanted) ? wanted : '')
+            }
         } catch {
+            grid.replaceChildren()
+            status.hidden = false
             status.textContent = 'The shop is unavailable right now. Try again later.'
         }
     </script>
