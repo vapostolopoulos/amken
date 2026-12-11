@@ -84,8 +84,8 @@
             location.href = 'login.html'
         })
 
-        // A size at or below this many units counts as running low.
-        const LOW_STOCK = 3
+        // A product with this many units or fewer in total, across all sizes, counts as running low.
+        const LOW_STOCK = 5
 
         const error = document.getElementById('error')
         const rows = document.getElementById('rows')
@@ -97,14 +97,15 @@
 
         const units = (p) => p.variants.reduce((sum, v) => sum + v.stock, 0)
 
-        // Out: nothing left. Low: some size is sold out or nearly so.
+        // Out: nothing left. Low: few units left in total, whatever the sizes.
         const level = (p) => {
-            if (!units(p)) return 'out'
-            return p.variants.some((v) => v.stock <= LOW_STOCK) ? 'low' : 'ok'
+            const total = units(p)
+            return !total ? 'out' : total <= LOW_STOCK ? 'low' : 'ok'
         }
         const LEVEL_LABELS = { ok: 'In stock', low: 'Low stock', out: 'Sold out' }
 
-        const sizeLevel = (stock) => (stock === 0 ? 'out' : stock <= LOW_STOCK ? 'low' : '')
+        // Per size, only sold-out sizes stand out; running low is judged on the total.
+        const sizeLevel = (stock) => (stock === 0 ? 'out' : '')
 
         const bySize = (a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size)
 
