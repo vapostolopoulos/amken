@@ -6,27 +6,40 @@
     <meta name="robots" content="noindex">
     <title>AMKEN — Orders</title>
     <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="admin.css">
     <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
 </head>
-<body>
-    <header class="shop-header">
-        <a href="../index.html">Merch</a>
-        <nav>
+<body class="admin">
+    <header class="admin-bar">
+        <a class="brand" href="index.html">
+            <img src="../../images/emblem-white.png" alt="">
+            <span>AMKEN</span>
+            <span class="brand-tag">Admin</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin">
             <a href="index.html">Products</a>
-            <span class="active">Orders</span>
+            <a href="orders.html" aria-current="page">Orders</a>
             <a href="shipping.html">Shipping</a>
-            <button id="logout">Log out</button>
         </nav>
+        <div class="bar-end">
+            <a class="btn btn-ghost" href="../index.html">View shop</a>
+            <button class="btn" id="logout">Log out</button>
+        </div>
     </header>
 
     <main>
-        <h1>Orders</h1>
+        <div class="page-head">
+            <div>
+                <h1>Orders</h1>
+                <p id="summary">Paid orders, waiting to ship or already shipped.</p>
+            </div>
+        </div>
         <nav class="filters" aria-label="Filter orders">
             <a href="?status=PLACED">To ship</a>
             <a href="?status=SHIPPED">Shipped</a>
         </nav>
-        <p id="status" class="muted">Loading…</p>
+        <p id="status" class="empty-state">Loading…</p>
         <div id="orders"></div>
     </main>
 
@@ -42,6 +55,11 @@
 
         const EMPTY = { PLACED: 'No orders to ship.', SHIPPED: 'No shipped orders yet.' }
         const STATUS_LABELS = { PLACED: 'To ship', SHIPPED: 'Shipped' }
+        const STATUS_BADGES = { PLACED: 'pending', SHIPPED: 'ok' }
+        const SUMMARIES = {
+            PLACED: (n) => `${n} order${n === 1 ? '' : 's'} waiting to ship.`,
+            SHIPPED: (n) => `${n} shipped order${n === 1 ? '' : 's'}.`,
+        }
 
         // Shipping comes first: the admin opens this page to see what's waiting.
         const requested = new URLSearchParams(location.search).get('status')
@@ -94,20 +112,20 @@
         }
 
         const notice = (message, ok) => ok
-            ? el('p', { class: 'muted', role: 'status' }, message)
+            ? el('p', { class: 'notice', role: 'status' }, message)
             : el('p', { class: 'error', role: 'alert' }, message)
 
         // Ship and resend both take the tracking: both fields or neither. The BE stores only https URLs, since the URL
         // becomes a link in the email. Both email the customer, which can't be undone, so they ask first.
         // Resend also takes the customer's email, since a mistyped address is a main cause of a failed send.
-        const trackingForm = (o, { title, action, busy, hint, question, withEmail = false, changeWarning = null, send }) => {
+        const trackingForm = (o, { title, action, busy, hint, question, primary = false, withEmail = false, changeWarning = null, send }) => {
             const email = withEmail ? el('input', { name: 'email', type: 'email', required: '', maxlength: '255' }) : null
             if (email) email.value = o.customer?.email ?? ''
             const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
             const trackingNumber = el('input', { name: 'trackingNumber', maxlength: '255' })
             trackingUrl.value = o.trackingUrl ?? ''
             trackingNumber.value = o.trackingNumber ?? ''
-            const button = el('button', {}, action)
+            const button = el('button', { class: primary ? 'btn btn-primary' : 'btn' }, action)
             const error = el('div', { class: 'error', role: 'alert', hidden: '' })
 
             // Warns once a field differs from the order as stored, and clears when it's put back.
@@ -167,6 +185,7 @@
             busy: 'Shipping…',
             hint: 'Tracking is optional: fill in both or neither.',
             question: `Ship order #${o.id} and send the shipping email`,
+            primary: true,
             send: async (body) => {
                 const result = await api(`/api/orders/${o.id}/ship`, { method: 'POST', body })
                 return order(result.order, result.emailSent
@@ -196,7 +215,7 @@
         const order = (o, result = null) => el('article', { class: 'order' },
             el('header', {},
                 el('h2', {}, `#${o.id}`),
-                el('span', { class: `label status-${o.status.toLowerCase()}` }, STATUS_LABELS[o.status] ?? o.status),
+                el('span', { class: `badge ${STATUS_BADGES[o.status] ?? ''}` }, STATUS_LABELS[o.status] ?? o.status),
                 el('span', { class: 'muted' }, `Paid ${formatDate(o.paidAt)}`),
             ),
             el('div', { class: 'order-body' },
@@ -221,6 +240,7 @@
         try {
             const orders = await api(`/api/orders?status=${filter}`)
             status.textContent = orders.length ? '' : EMPTY[filter]
+            document.getElementById('summary').textContent = SUMMARIES[filter](orders.length)
             document.getElementById('orders').append(...orders.map((o) => order(o)))
         } catch {
             status.textContent = 'Could not load orders.'

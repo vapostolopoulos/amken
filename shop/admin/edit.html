@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>AMKEN — Edit product</title>
     <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="admin.css">
     <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
     <!-- Registers the editor on alpine:init, so it must come before Alpine. -->
@@ -14,10 +15,22 @@
             integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh" crossorigin="anonymous"
             onerror="document.getElementById('editor-failed').hidden = false"></script>
 </head>
-<body>
-    <header class="shop-header">
-        <a href="../index.html">Merch</a>
-        <nav><a href="index.html">Products</a><a href="orders.html">Orders</a><a href="shipping.html">Shipping</a></nav>
+<body class="admin">
+    <header class="admin-bar">
+        <a class="brand" href="index.html">
+            <img src="../../images/emblem-white.png" alt="">
+            <span>AMKEN</span>
+            <span class="brand-tag">Admin</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin">
+            <a href="index.html" aria-current="page">Products</a>
+            <a href="orders.html">Orders</a>
+            <a href="shipping.html">Shipping</a>
+        </nav>
+        <div class="bar-end">
+            <a class="btn btn-ghost" href="../index.html">View shop</a>
+            <button class="btn" id="logout">Log out</button>
+        </div>
     </header>
 
     <!-- Shown when Alpine is blocked (integrity mismatch) or the CDN is unreachable. -->
@@ -26,59 +39,80 @@
     </main>
 
     <main x-data="editor" x-cloak>
-        <h1 x-text="id ? 'Edit product' : 'New product'"></h1>
+        <a class="back" href="index.html">← Products</a>
+        <div class="page-head">
+            <div>
+                <h1 x-text="id ? 'Edit product' : 'New product'"></h1>
+                <p x-text="id ? (form.name || '…') : 'Add something new to the merch shop.'"></p>
+            </div>
+        </div>
         <p class="muted" x-show="loading">Loading…</p>
         <p class="error" x-show="loadError" x-text="loadError"></p>
 
-        <form x-show="!loading && !loadError" @submit.prevent="save">
-            <label>Name <input x-model="form.name" required></label>
-            <label>Category <input x-model="form.category" required></label>
-            <label>Description <textarea x-model="form.description" required></textarea></label>
-            <label>Price (€) <input x-model="form.price" type="number" step="0.01" min="0.01" required></label>
+        <form class="editor" x-show="!loading && !loadError" @submit.prevent="save">
+            <div class="editor-main">
+                <fieldset>
+                    <legend>Details</legend>
+                    <label>Name <input x-model="form.name" required></label>
+                    <div class="field-pair">
+                        <label>Category <input x-model="form.category" required></label>
+                        <label>Price
+                            <span class="money"><input x-model="form.price" type="number" step="0.01" min="0.01" required></span>
+                        </label>
+                    </div>
+                    <label>Description <textarea x-model="form.description" required></textarea></label>
+                </fieldset>
 
-            <fieldset>
-                <legend x-text="`Photos (${form.images.length}/${maxImages})`"></legend>
-                <p class="muted" x-show="!form.images.length">No photos picked. Pick up to 10 below.</p>
-                <ol class="picked-photos" x-show="form.images.length">
-                    <template x-for="(src, i) in form.images" :key="src">
-                        <li>
-                            <img :src="src" alt="">
-                            <span class="label" x-text="i === 0 ? 'Cover' : i + 1"></span>
-                            <div class="actions">
-                                <button type="button" class="link" :disabled="i === 0" @click="movePhoto(i, -1)" aria-label="Move earlier">←</button>
-                                <button type="button" class="link" :disabled="i === form.images.length - 1" @click="movePhoto(i, 1)" aria-label="Move later">→</button>
-                                <button type="button" class="link" @click="togglePhoto(src)">Remove</button>
-                            </div>
-                        </li>
-                    </template>
-                </ol>
-                <p class="muted" x-show="!photos.length">No photos in the repo yet. Add them to <code>shop/admin/photos.js</code>.</p>
-                <ul class="photo-pool">
-                    <template x-for="src in photos" :key="src">
-                        <li>
-                            <button type="button" :title="src" @click="togglePhoto(src)"
-                                    :aria-pressed="form.images.includes(src)"
-                                    :disabled="!form.images.includes(src) && form.images.length >= maxImages">
-                                <img :src="src" :alt="src" loading="lazy">
-                            </button>
-                        </li>
-                    </template>
-                </ul>
-            </fieldset>
+                <fieldset>
+                    <legend>Photos <span class="count" x-text="`${form.images.length}/${maxImages}`"></span></legend>
+                    <p class="muted" x-show="!form.images.length">No photos picked. Pick up to 10 below; the first one is the cover.</p>
+                    <ol class="picked-photos" x-show="form.images.length">
+                        <template x-for="(src, i) in form.images" :key="src">
+                            <li>
+                                <img :src="src" alt="">
+                                <span class="badge neutral cover-tag" x-show="i === 0">Cover</span>
+                                <div class="photo-actions">
+                                    <button type="button" class="icon-btn" :disabled="i === 0" @click="movePhoto(i, -1)" aria-label="Move earlier">←</button>
+                                    <button type="button" class="icon-btn" :disabled="i === form.images.length - 1" @click="movePhoto(i, 1)" aria-label="Move later">→</button>
+                                    <button type="button" class="icon-btn" @click="togglePhoto(src)" aria-label="Remove photo">✕</button>
+                                </div>
+                            </li>
+                        </template>
+                    </ol>
+                    <h3 class="pool-title">Library</h3>
+                    <p class="muted" x-show="!photos.length">No photos in the repo yet. Add them to <code>shop/admin/photos.js</code>.</p>
+                    <ul class="photo-pool">
+                        <template x-for="src in photos" :key="src">
+                            <li>
+                                <button type="button" :title="src" @click="togglePhoto(src)"
+                                        :aria-pressed="form.images.includes(src)"
+                                        :disabled="!form.images.includes(src) && form.images.length >= maxImages">
+                                    <img :src="src" :alt="src" loading="lazy">
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </fieldset>
+            </div>
 
-            <fieldset>
-                <legend>Variants</legend>
-                <label class="checkbox"><input type="checkbox" x-model="form.noSizes"> No sizes</label>
-                <label x-show="form.noSizes">Stock
-                    <input x-model.number="form.noSizeVariant.stock" type="number" min="0" step="1" :required="form.noSizes">
-                </label>
-                <template x-for="variant in form.sized" :key="variant.size">
-                    <label class="size-row" x-show="!form.noSizes">
-                        <span x-text="variant.size"></span>
-                        <input x-model.number="variant.stock" type="number" min="0" step="1" placeholder="Not sold">
+            <div class="editor-side">
+                <fieldset>
+                    <legend>Stock</legend>
+                    <label class="switch"><input type="checkbox" x-model="form.noSizes"> No sizes</label>
+                    <label x-show="form.noSizes">Units in stock
+                        <input x-model.number="form.noSizeVariant.stock" type="number" min="0" step="1" :required="form.noSizes">
                     </label>
-                </template>
-            </fieldset>
+                    <div class="size-rows" x-show="!form.noSizes">
+                        <template x-for="variant in form.sized" :key="variant.size">
+                            <label class="size-row">
+                                <span class="size" x-text="variant.size"></span>
+                                <input x-model.number="variant.stock" type="number" min="0" step="1" placeholder="Not sold">
+                            </label>
+                        </template>
+                        <p class="muted hint">Leave a size empty if you don't sell it. 0 shows it as sold out.</p>
+                    </div>
+                </fieldset>
+            </div>
 
             <div class="error" x-show="error">
                 <span x-text="error"></span>
@@ -88,9 +122,12 @@
                 <button type="button" class="link" x-show="conflict" @click="location.reload()">Reload latest version</button>
             </div>
 
-            <div class="actions">
-                <button :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
-                <a href="index.html">Cancel</a>
+            <div class="save-bar">
+                <span class="muted" x-text="dirty ? 'Unsaved changes' : 'No changes'"></span>
+                <div class="actions">
+                    <a class="btn btn-ghost" href="index.html">Cancel</a>
+                    <button class="btn btn-primary" :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
+                </div>
             </div>
         </form>
     </main>

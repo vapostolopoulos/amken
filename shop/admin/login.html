@@ -6,23 +6,24 @@
     <meta name="robots" content="noindex">
     <title>AMKEN — Admin login</title>
     <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="admin.css">
     <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
 </head>
-<body>
-    <header class="shop-header">
-        <a href="../index.html">Merch</a>
-        <nav><span class="active">Admin</span></nav>
-    </header>
-
+<body class="admin login-page">
     <main>
-        <h1>Admin login</h1>
-        <form id="login">
+        <form id="login" class="login-card">
+            <header>
+                <img src="../../images/emblem-white.png" alt="">
+                <h1>AMKEN Admin</h1>
+                <p>Sign in to manage the merch shop.</p>
+            </header>
             <label>Username <input name="username" autocomplete="username" required></label>
             <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
             <p id="error" class="error" hidden></p>
-            <div class="actions"><button>Log in</button></div>
+            <button class="btn btn-primary btn-block">Log in</button>
         </form>
+        <a class="btn btn-ghost" href="../index.html">← Back to the shop</a>
     </main>
 
     <script type="module">

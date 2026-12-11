@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>AMKEN — Shipping</title>
     <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="admin.css">
     <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
     <!-- Registers the editor on alpine:init, so it must come before Alpine. -->
@@ -96,15 +97,22 @@
             integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh" crossorigin="anonymous"
             onerror="document.getElementById('editor-failed').hidden = false"></script>
 </head>
-<body>
-    <header class="shop-header">
-        <a href="../index.html">Merch</a>
-        <nav>
+<body class="admin">
+    <header class="admin-bar">
+        <a class="brand" href="index.html">
+            <img src="../../images/emblem-white.png" alt="">
+            <span>AMKEN</span>
+            <span class="brand-tag">Admin</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin">
             <a href="index.html">Products</a>
             <a href="orders.html">Orders</a>
-            <span class="active">Shipping</span>
-            <button id="logout">Log out</button>
+            <a href="shipping.html" aria-current="page">Shipping</a>
         </nav>
+        <div class="bar-end">
+            <a class="btn btn-ghost" href="../index.html">View shop</a>
+            <button class="btn" id="logout">Log out</button>
+        </div>
     </header>
 
     <!-- Shown when Alpine is blocked (integrity mismatch) or the CDN is unreachable. -->
@@ -113,42 +121,53 @@
     </main>
 
     <main x-data="shipping" x-cloak>
-        <h1>Shipping</h1>
-        <p class="muted">An order pays the highest "first item" rate among its items, plus "each additional" for every other item.</p>
+        <div class="page-head">
+            <div>
+                <h1>Shipping</h1>
+                <p>An order pays the highest "first item" rate among its items, plus "each additional" for every other item.</p>
+            </div>
+        </div>
         <p class="muted" x-show="loading">Loading…</p>
         <p class="error" x-show="loadError" x-text="loadError"></p>
-        <p class="error" x-show="notConfigured">Shipping rates aren't set yet, so checkout can't quote shipping. Save them below.</p>
+        <p class="warning" x-show="notConfigured">Shipping rates aren't set yet, so checkout can't quote shipping. Save them below.</p>
 
-        <form x-show="!loading && !loadError" @submit.prevent="save" @input="saved = false">
+        <form class="rates-form" x-show="!loading && !loadError" @submit.prevent="save" @input="saved = false">
             <template x-for="(c, i) in categories" :key="i">
-                <fieldset>
-                    <!-- Not uppercased: categories match products case-sensitively, so show them as typed. -->
-                    <legend style="text-transform: none" x-text="c.category || 'New category'"></legend>
+                <fieldset class="rate-card">
+                    <!-- Categories match products case-sensitively, so they're shown as typed. -->
+                    <legend>
+                        <span x-text="c.category || 'New category'"></span>
+                        <span class="badge neutral default-tag" x-show="i === 0">Fallback</span>
+                    </legend>
+                    <button type="button" class="btn btn-ghost btn-danger remove" x-show="i > 0"
+                            @click="categories.splice(i, 1)">Remove</button>
                     <p class="muted" x-show="i === 0">Used for every category without its own rates.</p>
                     <label x-show="i > 0">Category
                         <input x-model="c.category" list="product-categories" :required="i > 0">
                     </label>
-                    <div class="rate-row muted"><span></span><span>First item (€)</span><span>Each additional (€)</span></div>
+                    <div class="rate-row rate-head"><span>Zone</span><span>First item</span><span>Each additional</span></div>
                     <template x-for="z in zones" :key="z.key">
                         <div class="rate-row">
                             <span x-text="z.name"></span>
-                            <input x-model="c.rates[z.key].first" type="number" min="0" step="0.01" required
-                                   :aria-label="`${z.name}, first item`">
-                            <input x-model="c.rates[z.key].additional" type="number" min="0" step="0.01" required
-                                   :aria-label="`${z.name}, each additional`">
+                            <span class="money">
+                                <input x-model="c.rates[z.key].first" type="number" min="0" step="0.01" required
+                                       :aria-label="`${z.name}, first item`">
+                            </span>
+                            <span class="money">
+                                <input x-model="c.rates[z.key].additional" type="number" min="0" step="0.01" required
+                                       :aria-label="`${z.name}, each additional`">
+                            </span>
                         </div>
                     </template>
-                    <div class="actions" x-show="i > 0">
-                        <button type="button" class="link" @click="categories.splice(i, 1)">Remove category</button>
-                    </div>
                 </fieldset>
             </template>
             <datalist id="product-categories">
                 <template x-for="name in productCategories" :key="name"><option :value="name"></option></template>
             </datalist>
-            <div class="actions">
-                <button type="button" class="link" @click="add">Add category</button>
-            </div>
+            <button type="button" class="btn add-category" @click="add">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+                Add category
+            </button>
 
             <div class="error" x-show="error">
                 <span x-text="error"></span>
@@ -157,9 +176,10 @@
                 </ul>
             </div>
 
-            <div class="actions">
-                <button :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
-                <span class="muted" x-show="saved">Saved.</span>
+            <div class="save-bar">
+                <span class="saved" x-show="saved" role="status">Saved.</span>
+                <span class="muted" x-show="!saved" x-text="dirty ? 'Unsaved changes' : 'No changes'"></span>
+                <button class="btn btn-primary" :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
             </div>
         </form>
     </main>

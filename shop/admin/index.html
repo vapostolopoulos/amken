@@ -6,35 +6,76 @@
     <meta name="robots" content="noindex">
     <title>AMKEN — Admin</title>
     <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="admin.css">
     <link rel="icon" type="image/png" href="../../images/emblem.png" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
 </head>
-<body>
-    <header class="shop-header">
-        <a href="../index.html">Merch</a>
-        <nav>
-            <span class="active">Products</span>
+<body class="admin">
+    <header class="admin-bar">
+        <a class="brand" href="index.html">
+            <img src="../../images/emblem-white.png" alt="">
+            <span>AMKEN</span>
+            <span class="brand-tag">Admin</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin">
+            <a href="index.html" aria-current="page">Products</a>
             <a href="orders.html">Orders</a>
             <a href="shipping.html">Shipping</a>
-            <button id="logout">Log out</button>
         </nav>
+        <div class="bar-end">
+            <a class="btn btn-ghost" href="../index.html">View shop</a>
+            <button class="btn" id="logout">Log out</button>
+        </div>
     </header>
 
     <main>
-        <h1>Products</h1>
-        <p><a class="button" href="edit.html">New product</a></p>
-        <p id="status" class="muted">Loading…</p>
+        <div class="page-head">
+            <div>
+                <h1>Products</h1>
+                <p>Everything listed in the merch shop.</p>
+            </div>
+            <a class="btn btn-primary" href="edit.html">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+                New product
+            </a>
+        </div>
+
         <p id="error" class="error" hidden></p>
-        <table>
-            <thead>
-                <tr><th>Name</th><th class="hide-mobile">Category</th><th>Price</th><th class="hide-mobile">Stock</th><th></th></tr>
-            </thead>
-            <tbody id="rows"></tbody>
-        </table>
+
+        <dl class="stats">
+            <div class="stat"><dt>Products</dt><dd id="stat-products">—</dd></div>
+            <div class="stat"><dt>Units in stock</dt><dd id="stat-units">—</dd></div>
+            <div class="stat attention" id="stat-attention-card"><dt>Need attention</dt><dd id="stat-attention">—</dd></div>
+        </dl>
+
+        <section class="panel" aria-label="Product list">
+            <div class="toolbar">
+                <label class="search">
+                    <span class="visually-hidden">Search products</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <input id="search" type="search" placeholder="Search by name or category" autocomplete="off">
+                </label>
+                <label>
+                    <span class="visually-hidden">Category</span>
+                    <select id="category"><option value="">All categories</option></select>
+                </label>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Stock</th><th><span class="visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody id="rows">
+                    <tr class="skeleton"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td></td></tr>
+                    <tr class="skeleton"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td></td></tr>
+                    <tr class="skeleton"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td></td></tr>
+                </tbody>
+            </table>
+            <p id="empty" class="empty" hidden></p>
+        </section>
     </main>
 
     <script type="module">
-        import { api, el, formatPrice, token } from '../js/api.js'
+        import { api, el, formatPrice, token, SIZES } from '../js/api.js'
 
         if (!token.get()) location.replace('login.html')
 
@@ -43,39 +84,119 @@
             location.href = 'login.html'
         })
 
-        const status = document.getElementById('status')
+        // A size at or below this many units counts as running low.
+        const LOW_STOCK = 3
+
         const error = document.getElementById('error')
         const rows = document.getElementById('rows')
+        const empty = document.getElementById('empty')
+        const search = document.getElementById('search')
+        const category = document.getElementById('category')
 
-        async function remove(product, row) {
+        let products = []
+
+        const units = (p) => p.variants.reduce((sum, v) => sum + v.stock, 0)
+
+        // Out: nothing left. Low: some size is sold out or nearly so.
+        const level = (p) => {
+            if (!units(p)) return 'out'
+            return p.variants.some((v) => v.stock <= LOW_STOCK) ? 'low' : 'ok'
+        }
+        const LEVEL_LABELS = { ok: 'In stock', low: 'Low stock', out: 'Sold out' }
+
+        const sizeLevel = (stock) => (stock === 0 ? 'out' : stock <= LOW_STOCK ? 'low' : '')
+
+        const bySize = (a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size)
+
+        const stockCell = (p) => {
+            const sized = p.variants.filter((v) => v.size !== null).sort(bySize)
+            const lvl = level(p)
+            return el('div', { class: 'stock' },
+                el('span', { class: `badge ${lvl}` }, lvl === 'out' ? LEVEL_LABELS.out : `${LEVEL_LABELS[lvl]} · ${units(p)}`),
+                sized.length ? el('ul', { class: 'sizes-list', 'aria-label': 'Stock by size' },
+                    ...sized.map((v) => el('li', { class: sizeLevel(v.stock) }, el('b', {}, v.size), String(v.stock))),
+                ) : null,
+            )
+        }
+
+        const row = (p) => el('tr', {},
+            el('td', {}, el('div', { class: 'product-cell' },
+                p.images?.[0]
+                    ? el('img', { class: 'thumb', src: p.images[0], alt: '', loading: 'lazy' })
+                    : el('span', { class: 'thumb' }),
+                el('div', {},
+                    el('a', { class: 'name', href: `edit.html?id=${encodeURIComponent(p.id)}` }, p.name),
+                    el('div', { class: 'sub' }, p.category),
+                ),
+            )),
+            el('td', { class: 'category' }, p.category),
+            el('td', { class: 'num' }, formatPrice(p.price)),
+            el('td', { class: 'stock-cell' }, stockCell(p)),
+            el('td', { class: 'actions-cell' }, el('div', { class: 'row-actions' },
+                el('a', { class: 'btn btn-ghost', href: `edit.html?id=${encodeURIComponent(p.id)}` }, 'Edit'),
+                el('button', { class: 'btn btn-ghost btn-danger', onclick: () => remove(p) }, 'Delete'),
+            )),
+        )
+
+        function renderStats() {
+            const attention = products.filter((p) => level(p) !== 'ok')
+            const out = attention.filter((p) => level(p) === 'out').length
+            document.getElementById('stat-products').textContent = products.length
+            document.getElementById('stat-units').textContent = products.reduce((sum, p) => sum + units(p), 0)
+            const dd = document.getElementById('stat-attention')
+            dd.replaceChildren(String(attention.length), out ? el('small', {}, `${out} sold out`) : '')
+            document.getElementById('stat-attention-card').classList.toggle('clear', !attention.length)
+        }
+
+        function renderCategories() {
+            const current = category.value
+            const names = [...new Set(products.map((p) => p.category))].sort((a, b) => a.localeCompare(b))
+            category.replaceChildren(
+                el('option', { value: '' }, 'All categories'),
+                ...names.map((name) => el('option', { value: name }, name)),
+            )
+            category.value = names.includes(current) ? current : ''
+        }
+
+        function renderRows() {
+            const query = search.value.trim().toLowerCase()
+            const shown = products.filter((p) =>
+                (!category.value || p.category === category.value) &&
+                (!query || `${p.name} ${p.category}`.toLowerCase().includes(query)))
+            rows.replaceChildren(...shown.map(row))
+            empty.hidden = shown.length > 0
+            empty.textContent = products.length ? 'No products match.' : 'No products yet.'
+        }
+
+        function render() {
+            renderStats()
+            renderCategories()
+            renderRows()
+        }
+
+        async function remove(product) {
             if (!confirm(`Delete "${product.name}"? This can't be undone.`)) return
+            error.hidden = true
             try {
                 await api(`/api/products/${product.id}`, { method: 'DELETE' })
-                row.remove()
+                products = products.filter((p) => p !== product)
+                render()
             } catch (e) {
                 error.textContent = e.message
                 error.hidden = false
             }
         }
 
+        search.addEventListener('input', renderRows)
+        category.addEventListener('change', renderRows)
+
         try {
-            const products = await api('/api/products')
-            status.textContent = products.length ? '' : 'No products yet.'
-            rows.append(...products.map((p) => {
-                const row = el('tr', {},
-                    el('td', {}, p.name),
-                    el('td', { class: 'hide-mobile' }, p.category),
-                    el('td', {}, formatPrice(p.price)),
-                    el('td', { class: 'hide-mobile' }, String(p.variants.reduce((sum, v) => sum + v.stock, 0))),
-                    el('td', {}, el('div', { class: 'actions' },
-                        el('a', { href: `edit.html?id=${p.id}` }, 'Edit'),
-                        el('button', { class: 'link', onclick: () => remove(p, row) }, 'Delete'),
-                    )),
-                )
-                return row
-            }))
+            products = await api('/api/products')
+            render()
         } catch {
-            status.textContent = 'Could not load products.'
+            rows.replaceChildren()
+            error.textContent = 'Could not load products.'
+            error.hidden = false
         }
     </script>
 </body>

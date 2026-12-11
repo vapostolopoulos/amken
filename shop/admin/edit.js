@@ -6,6 +6,11 @@ const MAX_IMAGES = 10
 
 if (!token.get()) location.replace('login.html')
 
+document.getElementById('logout').addEventListener('click', () => {
+  token.clear()
+  location.href = 'login.html'
+})
+
 const toVariant = ({ id = null, size = null, stock = 0, version = null } = {}) => ({ id, size, stock, version })
 
 // The editor always shows every size; the API only has the variants that were saved.
