@@ -4,6 +4,18 @@ export const API = LOCAL ? 'http://localhost:8080' : STAGING ? 'https://staging-
 
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL']
 
+// Products grouped by category, in this order; any other category comes after, A to Z. Names match loosely
+// ("T-Shirt", "T-shirts" and "tshirt" are one), since the admin types them freely. Within a category the API's
+// order stays (sort is stable).
+const CATEGORY_ORDER = ['vinyl', 'cd', 'tshirt', 'zipper', 'hoodie']
+const categoryKey = (name) => name.toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '')
+const categoryRank = (name) => {
+  const i = CATEGORY_ORDER.indexOf(categoryKey(name))
+  return i === -1 ? CATEGORY_ORDER.length : i
+}
+export const byCategory = (products) => [...products].sort((a, b) =>
+  categoryRank(a.category) - categoryRank(b.category) || a.category.localeCompare(b.category))
+
 const TOKEN_KEY = 'eshop.jwt'
 
 export const token = {

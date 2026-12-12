@@ -55,7 +55,7 @@
     </main>
 
     <script type="module">
-        import { api, el, formatPrice } from './js/api.js'
+        import { api, byCategory, el, formatPrice } from './js/api.js'
         import './js/cart.js'
 
         // At or below this many units left, a card says so.
@@ -105,14 +105,14 @@
         }
 
         try {
-            const products = await api('/api/products')
+            const products = byCategory(await api('/api/products'))
             grid.replaceChildren(...products.map(card))
             grid.removeAttribute('aria-busy')
             status.hidden = Boolean(products.length)
             status.textContent = 'Nothing for sale right now.'
             if (products.length) document.getElementById('count').textContent = `${products.length} product${products.length === 1 ? '' : 's'}`
 
-            // In the order the products come in; a filter only helps with two or more.
+            // In the products' order (byCategory); a filter only helps with two or more.
             const categories = [...new Set(products.map((p) => p.category))]
             if (categories.length > 1) {
                 filters.querySelector('ul').append(...['', ...categories].map((c) =>
