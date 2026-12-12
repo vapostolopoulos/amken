@@ -793,6 +793,11 @@ body.admin {
     vertical-align: middle;
 }
 
+/* A label, not a status: green without the status dot. */
+.admin .rate-card .default-tag::before {
+    display: none;
+}
+
 .admin .rate-card label {
     max-width: 20rem;
 }

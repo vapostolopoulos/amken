@@ -64,6 +64,13 @@
                     this.loading = false
                 },
 
+                // Back to the rates as last loaded or saved.
+                cancel() {
+                    this.categories = JSON.parse(this.pristine)
+                    this.error = ''
+                    this.fieldErrors = []
+                },
+
                 add() {
                     this.categories.push(toForm({ category: '' }))
                 },
@@ -137,7 +144,7 @@
                     <!-- Categories match products case-sensitively, so they're shown as typed. -->
                     <legend>
                         <span x-text="c.category || 'New category'"></span>
-                        <span class="badge neutral default-tag" x-show="i === 0">Fallback</span>
+                        <span class="badge ok default-tag" x-show="i === 0">Fallback</span>
                     </legend>
                     <button type="button" class="btn btn-ghost btn-danger remove" x-show="i > 0"
                             @click="categories.splice(i, 1)">Remove</button>
@@ -179,7 +186,10 @@
             <div class="save-bar">
                 <span class="saved" x-show="saved" role="status">Saved.</span>
                 <span class="muted" x-show="!saved" x-text="dirty ? 'Unsaved changes' : 'No changes'"></span>
-                <button class="btn btn-primary" :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
+                <div class="actions">
+                    <button type="button" class="btn btn-ghost" :disabled="saving || !dirty" @click="cancel">Cancel</button>
+                    <button class="btn btn-primary" :disabled="saving || !dirty" x-text="saving ? 'Saving…' : 'Save'"></button>
+                </div>
             </div>
         </form>
     </main>
