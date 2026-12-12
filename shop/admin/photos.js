@@ -7,4 +7,11 @@ export const PHOTOS = [
   '/images/products/skull-tee.png',
   '/images/products/skull-2-tee.png',
   '/images/products/hoodie.png',
+  '/images/products/baseball-tee.png',
+  '/images/products/tour-tee.png',
+  '/images/products/tour-tee-front.png',
+  '/images/products/tour-tee-back.png',
+  '/images/products/zip-hoodie.png',
+  '/images/products/zip-hoodie-front.png',
+  '/images/products/zip-hoodie-back.png',
 ]
