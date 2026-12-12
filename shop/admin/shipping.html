@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" href="../../images/emblem-white.png" media="(prefers-color-scheme: dark)">
     <!-- Registers the editor on alpine:init, so it must come before Alpine. -->
     <script type="module">
-        import { api, token } from '../js/api.js'
+        import { api, byCategory, token } from '../js/api.js'
 
         if (!token.get()) location.replace('login.html')
 
@@ -43,6 +43,12 @@
                 // The rates as last loaded or saved; Save stays disabled until the form differs from them.
                 pristine: '',
 
+                // Suggestions for a new card: product categories that don't have rates yet.
+                get freeCategories() {
+                    const taken = new Set(this.categories.map((c) => c.category))
+                    return this.productCategories.filter((name) => !taken.has(name))
+                },
+
                 get dirty() {
                     return JSON.stringify(this.categories) !== this.pristine
                 },
@@ -50,7 +56,7 @@
                 async init() {
                     const [rates, products] = await Promise.allSettled([api('/api/shipping-rates'), api('/api/products')])
                     if (products.status === 'fulfilled') {
-                        this.productCategories = [...new Set(products.value.map((p) => p.category))].sort()
+                        this.productCategories = [...new Set(byCategory(products.value).map((p) => p.category))]
                     }
                     if (rates.status === 'fulfilled') {
                         this.categories = sorted(rates.value.categories).map(toForm)
@@ -169,7 +175,7 @@
                 </fieldset>
             </template>
             <datalist id="product-categories">
-                <template x-for="name in productCategories" :key="name"><option :value="name"></option></template>
+                <template x-for="name in freeCategories" :key="name"><option :value="name"></option></template>
             </datalist>
             <button type="button" class="btn add-category" @click="add">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
