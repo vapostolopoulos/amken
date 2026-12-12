@@ -104,9 +104,9 @@
         }
         const LEVEL_LABELS = { ok: 'In stock', low: 'Low stock', out: 'Sold out' }
 
-        // Per size, only sold-out sizes stand out; running low is judged on the total.
-        const sizeLevel = (stock) => (stock === 0 ? 'out' : '')
-
+        // A size with fewer than this many units left is marked yellow; one with none, red.
+        const SIZE_LOW = 3
+        const sizeLevel = (stock) => (stock === 0 ? 'out' : stock < SIZE_LOW ? 'low' : '')
         const bySize = (a, b) => SIZES.indexOf(a.size) - SIZES.indexOf(b.size)
 
         const stockCell = (p) => {
