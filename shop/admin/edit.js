@@ -1,4 +1,4 @@
-import { api, token, SIZES } from '../js/api.js'
+import { api, byCategory, token, SIZES } from '../js/api.js'
 import { PHOTOS } from './photos.js'
 
 // The BE rejects more than this with a 400.
@@ -53,6 +53,8 @@ document.addEventListener('alpine:init', () => {
     conflict: false,
     form: toForm({ category: '', name: '', description: '', price: '' }),
     photos: PHOTOS,
+    // The categories products already use, offered as suggestions; a new one can still be typed.
+    categories: [],
     maxImages: MAX_IMAGES,
     // The form as loaded; Save stays disabled until it differs.
     pristine: '',
@@ -62,6 +64,10 @@ document.addEventListener('alpine:init', () => {
     },
 
     async init() {
+      // Suggestions only: if the list fails to load, the field still takes any text.
+      api('/api/products')
+        .then((products) => (this.categories = [...new Set(byCategory(products).map((p) => p.category))]))
+        .catch(() => {})
       if (this.id) {
         try {
           this.form = toForm(await api(`/api/products/${encodeURIComponent(this.id)}`))

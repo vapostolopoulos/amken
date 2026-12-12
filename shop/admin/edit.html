@@ -55,7 +55,12 @@
                     <legend>Details</legend>
                     <label>Name <input x-model="form.name" required></label>
                     <div class="field-pair">
-                        <label>Category <input x-model="form.category" required></label>
+                        <label>Category
+                            <input x-model="form.category" list="category-options" autocomplete="off" required>
+                            <datalist id="category-options">
+                                <template x-for="name in categories" :key="name"><option :value="name"></option></template>
+                            </datalist>
+                        </label>
                         <label>Price
                             <span class="money"><input x-model="form.price" type="number" step="0.01" min="0.01" required></span>
                         </label>
