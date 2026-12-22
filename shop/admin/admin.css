@@ -727,6 +727,18 @@ body.admin {
     font-variant-numeric: tabular-nums;
 }
 
+.admin .totals .actual {
+    margin-right: 0.75rem;
+}
+
+.admin .totals .actual.under {
+    color: var(--ok);
+}
+
+.admin .totals .actual.over {
+    color: var(--bad);
+}
+
 .admin .order address {
     margin-top: 0;
     color: var(--text);
@@ -755,6 +767,10 @@ body.admin {
 
 .admin .order .tracking-form .muted {
     font-size: 0.85rem;
+}
+
+.admin .cost-field {
+    max-width: 12rem;
 }
 
 .admin .tracking-fields .btn {

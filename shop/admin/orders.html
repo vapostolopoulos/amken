@@ -94,9 +94,19 @@
             el('span', { class: 'price' }, formatPrice(l.unitPrice * l.qty)),
         )
 
+        // What the courier charged, next to what the customer paid: green when it cost us less, red when more.
+        // null means it wasn't recorded, which isn't the same as a free shipment (0).
+        const actualShipping = (o) => {
+            if (o.status !== 'SHIPPED') return null
+            if (o.actualShippingCost == null) return el('span', { class: 'actual' }, 'Actual: Not recorded')
+            const diff = o.actualShippingCost - o.shippingCost
+            const tone = diff < 0 ? ' under' : diff > 0 ? ' over' : ''
+            return el('span', { class: `actual${tone}` }, `Actual: ${formatPrice(o.actualShippingCost)}`)
+        }
+
         const totals = (o) => el('dl', { class: 'totals' },
             el('dt', {}, 'Subtotal'), el('dd', {}, formatPrice(o.subtotal)),
-            el('dt', {}, 'Shipping'), el('dd', {}, formatPrice(o.shippingCost)),
+            el('dt', {}, 'Shipping'), el('dd', {}, actualShipping(o), formatPrice(o.shippingCost)),
             el('dt', {}, 'Total'), el('dd', {}, formatPrice(o.total)),
         )
 
@@ -118,9 +128,11 @@
         // Ship and resend both take the tracking: both fields or neither. The BE stores only https URLs, since the URL
         // becomes a link in the email. Both email the customer, which can't be undone, so they ask first.
         // Resend also takes the customer's email, since a mistyped address is a main cause of a failed send.
-        const trackingForm = (o, { title, action, busy, hint, question, primary = false, withEmail = false, changeWarning = null, send }) => {
+        // Ship also takes what the courier charged. Empty is sent as null, not recorded; a typed 0 is a free shipment.
+        const trackingForm = (o, { title, action, busy, hint, question, primary = false, withEmail = false, withCost = false, changeWarning = null, send }) => {
             const email = withEmail ? el('input', { name: 'email', type: 'email', required: '', maxlength: '255' }) : null
             if (email) email.value = o.customer?.email ?? ''
+            const cost = withCost ? el('input', { name: 'actualShippingCost', inputmode: 'decimal', autocomplete: 'off', maxlength: '20' }) : null
             const trackingUrl = el('input', { name: 'trackingUrl', type: 'url', pattern: 'https://\\S+', maxlength: '2048', placeholder: 'https://…' })
             const trackingNumber = el('input', { name: 'trackingNumber', maxlength: '255' })
             trackingUrl.value = o.trackingUrl ?? ''
@@ -143,6 +155,7 @@
             const form = el('form', { class: 'tracking-form' },
                 el('h3', { class: 'label' }, title),
                 email ? el('label', { class: 'email-field' }, 'Customer email', email) : null,
+                cost ? el('label', { class: 'cost-field' }, 'Actual shipping cost (€)', cost) : null,
                 el('div', { class: 'tracking-fields' },
                     el('label', {}, 'Tracking URL', trackingUrl),
                     el('label', {}, 'Tracking number', trackingNumber),
@@ -161,13 +174,20 @@
                 const url = trackingUrl.value.trim()
                 const number = trackingNumber.value.trim()
                 if (!url !== !number) return showError('Fill in both the tracking URL and number, or neither.')
+                // A text input, since number inputs don't take both a comma and a dot in every browser.
+                const paid = cost ? cost.value.trim().replace(',', '.') : ''
+                if (paid && !/^\d+(\.\d{1,2})?$/.test(paid)) return showError('The actual shipping cost must be 0 or more, with at most 2 decimals.')
                 const to = email ? email.value.trim() : o.customer?.email
                 const saves = changeWarning && changed() ? `\n\n${changeWarning}` : ''
                 if (!confirm(`${question}${to ? ` to ${to}` : ''}?${saves}`)) return
 
                 button.disabled = true
                 button.textContent = busy
-                const body = { ...(email ? { email: to } : {}), ...(url ? { trackingUrl: url, trackingNumber: number } : {}) }
+                const body = {
+                    ...(email ? { email: to } : {}),
+                    ...(url ? { trackingUrl: url, trackingNumber: number } : {}),
+                    ...(cost ? { actualShippingCost: paid ? Number(paid) : null } : {}),
+                }
                 try {
                     form.closest('article').replaceWith(await send(body))
                 } catch (err) {
@@ -186,6 +206,7 @@
             hint: 'Tracking is optional: fill in both or neither.',
             question: `Ship order #${o.id} and send the shipping email`,
             primary: true,
+            withCost: true,
             send: async (body) => {
                 const result = await api(`/api/orders/${o.id}/ship`, { method: 'POST', body })
                 return order(result.order, result.emailSent
